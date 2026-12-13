@@ -19,6 +19,13 @@ namespace FrpAndroid
             TryAutoStartSelectedServices();
         }
 
+        protected override void OnResume()
+        {
+            base.OnResume();
+            // 跟随系统语言: 系统语言变化会导致 Activity 重建, 回前台时重新探测
+            LanguageService.Instance?.RefreshSystemLanguage();
+        }
+
         void TryRequestNotificationPermission()
         {
 #if ANDROID

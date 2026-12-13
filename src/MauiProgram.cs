@@ -17,6 +17,8 @@ namespace FrpAndroid
                 });
 
             builder.Services.AddMauiBlazorWebView();
+            // 先于 FrpManager 构造, 保证迁移默认配置名等文案按当前语言生成
+            builder.Services.AddSingleton(new LanguageService());
             builder.Services.AddSingleton<FrpManager>();
 #if ANDROID
             builder.Services.AddSingleton<IFrpForegroundController, AndroidFrpForegroundController>();

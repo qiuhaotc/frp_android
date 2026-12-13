@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve"><value>FRP 管理</value></data>
+  <data name="About" xml:space="preserve"><value>关于</value></data>
+  <data name="ProjectHome" xml:space="preserve"><value>项目主页:</value></data>
+  <data name="OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="New" xml:space="preserve"><value>新建</value></data>
+  <data name="Load" xml:space="preserve"><value>加载</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>另存为</value></data>
+  <data name="Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Import" xml:space="preserve"><value>导入</value></data>
+  <data name="Start" xml:space="preserve"><value>启动</value></data>
+  <data name="Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="ClearView" xml:space="preserve"><value>清空显示</value></data>
+  <data name="Actions" xml:space="preserve"><value>操作…</value></data>
+  <data name="BootAutoFrpc" xml:space="preserve"><value>开机自启 frpc</value></data>
+  <data name="BootAutoFrps" xml:space="preserve"><value>开机自启 frps</value></data>
+  <data name="SaveBoot" xml:space="preserve"><value>保存开机启动</value></data>
+  <data name="ForegroundRun" xml:space="preserve"><value>前台常驻</value></data>
+  <data name="ForegroundHint" xml:space="preserve"><value>需要允许后台与通知权限</value></data>
+  <data name="FrpcConfig" xml:space="preserve"><value>frpc 配置</value></data>
+  <data name="FrpsConfig" xml:space="preserve"><value>frps 配置</value></data>
+  <data name="NotRunning" xml:space="preserve"><value>未运行</value></data>
+  <data name="Running" xml:space="preserve"><value>运行中</value></data>
+  <data name="RunningProfile" xml:space="preserve"><value>运行中 · {0}</value></data>
+  <data name="LiveLogs" xml:space="preserve"><value>实时日志 (最多 1000 条, 新→旧)</value></data>
+  <data name="NoLogs" xml:space="preserve"><value>无日志</value></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>配置名称</value></data>
+  <data name="EnterProfileName" xml:space="preserve"><value>输入配置名称</value></data>
+  <data name="NewProfile" xml:space="preserve"><value>新建配置</value></data>
+  <data name="RenameProfile" xml:space="preserve"><value>重命名配置</value></data>
+  <data name="DeleteProfile" xml:space="preserve"><value>删除配置</value></data>
+  <data name="DeleteProfileConfirm" xml:space="preserve"><value>确定删除配置 {0}？</value></data>
+  <data name="DiscardTitle" xml:space="preserve"><value>放弃未保存修改</value></data>
+  <data name="DiscardMessage" xml:space="preserve"><value>当前编辑内容尚未保存, 继续操作将丢失修改, 是否继续?</value></data>
+  <data name="PickTomlTitle" xml:space="preserve"><value>选择 .toml 配置文件</value></data>
+  <data name="LogBootSaved" xml:space="preserve"><value>保存开机设置</value></data>
+  <data name="LogForegroundRequested" xml:space="preserve"><value>已请求前台服务启动</value></data>
+  <data name="LogSwitched" xml:space="preserve"><value>{0} 切换配置: {1}</value></data>
+  <data name="LogRestarted" xml:space="preserve"><value>已按新配置重启: {0}</value></data>
+  <data name="LogReloaded" xml:space="preserve"><value>{0} 已重新加载: {1}</value></data>
+  <data name="LogSaved" xml:space="preserve"><value>{0} 已保存: {1}</value></data>
+  <data name="LogSavedAs" xml:space="preserve"><value>{0} 已另存为: {1}</value></data>
+  <data name="LogCreated" xml:space="preserve"><value>{0} 已新建: {1}</value></data>
+  <data name="LogRenamed" xml:space="preserve"><value>{0} 已重命名: {1} → {2}</value></data>
+  <data name="LogDeleted" xml:space="preserve"><value>{0} 已删除配置: {1}</value></data>
+  <data name="LogRunningUsesOld" xml:space="preserve"><value>运行中进程仍使用原配置</value></data>
+  <data name="LogRestartToApply" xml:space="preserve"><value>该配置正在运行, 重启后生效</value></data>
+  <data name="LogUnsavedBeforeStart" xml:space="preserve"><value>存在未保存修改, 请先保存再启动</value></data>
+  <data name="LogStopped" xml:space="preserve"><value>{0} 已停止</value></data>
+  <data name="ErrOnlyToml" xml:space="preserve"><value>仅支持 .toml 文件: {0}</value></data>
+  <data name="ErrFileTooLarge" xml:space="preserve"><value>文件过大(&gt;512KB)</value></data>
+  <data name="ErrTomlInvalid" xml:space="preserve"><value>toml 内容校验失败, 必须包含 '='</value></data>
+  <data name="LogImported" xml:space="preserve"><value>导入成功: {0} → {1}</value></data>
+  <data name="ErrImportFailed" xml:space="preserve"><value>导入失败: {0}</value></data>
+  <data name="ErrImportUnsupported" xml:space="preserve"><value>当前平台不支持导入</value></data>
+  <data name="NoProfileAvailable" xml:space="preserve"><value>没有可用配置</value></data>
+  <data name="ErrProfileNotFound" xml:space="preserve"><value>配置不存在</value></data>
+  <data name="ErrSaveProfile" xml:space="preserve"><value>保存配置失败: {0}</value></data>
+  <data name="ErrCreateProfile" xml:space="preserve"><value>创建配置失败: {0}</value></data>
+  <data name="ErrNameEmpty" xml:space="preserve"><value>名称不能为空</value></data>
+  <data name="ErrNameTooLong" xml:space="preserve"><value>名称过长(最多 {0} 字符)</value></data>
+  <data name="ErrNameExists" xml:space="preserve"><value>名称已存在</value></data>
+  <data name="ErrProfileRunning" xml:space="preserve"><value>配置正在运行中, 请先停止</value></data>
+  <data name="ErrDeleteProfileFile" xml:space="preserve"><value>删除配置文件失败: {0}</value></data>
+  <data name="ErrRecreateDefault" xml:space="preserve"><value>重建默认配置失败: {0}</value></data>
+  <data name="AlreadyRunning" xml:space="preserve"><value>{0} 已在运行</value></data>
+  <data name="ErrBinaryMissing" xml:space="preserve"><value>二进制不存在: {0}</value></data>
+  <data name="ErrConfigMissing" xml:space="preserve"><value>配置文件不存在: {0}</value></data>
+  <data name="ErrStartFailed" xml:space="preserve"><value>启动失败</value></data>
+  <data name="ErrPermission" xml:space="preserve"><value>执行权限错误: {0}</value></data>
+  <data name="ErrStartException" xml:space="preserve"><value>启动异常: {0}</value></data>
+  <data name="StartOk" xml:space="preserve"><value>启动成功</value></data>
+  <data name="ErrLogCapture" xml:space="preserve"><value>日志捕获异常: {0}</value></data>
+  <data name="Exited" xml:space="preserve"><value>已退出</value></data>
+  <data name="StoppedState" xml:space="preserve"><value>已停止</value></data>
+  <data name="ErrStopException" xml:space="preserve"><value>停止异常: {0}</value></data>
+  <data name="DefaultProfileName" xml:space="preserve"><value>默认</value></data>
+  <data name="ImportedProfileName" xml:space="preserve"><value>导入配置</value></data>
+  <data name="ErrNativeLibDir" xml:space="preserve"><value>获取 nativeLibraryDir 失败: {0}</value></data>
+  <data name="ErrMigrateConfigs" xml:space="preserve"><value>迁移旧配置失败: {0}</value></data>
+  <data name="ErrMigrateBoot" xml:space="preserve"><value>迁移开机设置失败: {0}</value></data>
+  <data name="ErrSaveSettings" xml:space="preserve"><value>保存设置失败: {0}</value></data>
+  <data name="ChannelName" xml:space="preserve"><value>FRP 运行</value></data>
+  <data name="ChannelDescription" xml:space="preserve"><value>FRP 前台服务</value></data>
+  <data name="NotificationTitle" xml:space="preserve"><value>FRP 服务</value></data>
+  <data name="Initializing" xml:space="preserve"><value>初始化中...</value></data>
+  <data name="StatusOff" xml:space="preserve"><value>未运行</value></data>
+  <data name="StatusOn" xml:space="preserve"><value>运行中</value></data>
+  <data name="FollowSystem" xml:space="preserve"><value>跟随系统（{0}）</value></data>
+</root>

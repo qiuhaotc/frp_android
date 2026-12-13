@@ -14,6 +14,10 @@ public class FrpSettings
     public bool AutoStartFrps { get; set; }
     public string? SelectedFrpcId { get; set; }
     public string? SelectedFrpsId { get; set; }
+
+    // "system" | "zh" | "en"; 缺省按跟随系统处理
+    public string? Language { get; set; }
+
     public List<FrpProfile> FrpcProfiles { get; set; } = new();
     public List<FrpProfile> FrpsProfiles { get; set; } = new();
 }

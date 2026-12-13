@@ -38,7 +38,7 @@ public class FrpForegroundService : Service
         _wantFrps = intent?.GetBooleanExtra(ExtraStartFrps, false) ?? false;
 
         CreateChannel();
-        StartForeground(NotificationId, BuildNotification("初始化中..."));
+        StartForeground(NotificationId, BuildNotification(L.T(K.Initializing)));
 
         _manager = MauiApplication.Current.Services.GetService<FrpManager>();
         if (_manager != null && !_subscribed)
@@ -58,11 +58,11 @@ public class FrpForegroundService : Service
                     if (_wantFrpc && !_manager.IsRunning(FrpType.Frpc)) await _manager.StartFrpcAsync();
                     if (_wantFrps && !_manager.IsRunning(FrpType.Frps)) await _manager.StartFrpsAsync();
                 }
-                UpdateNotification("运行中");
+                UpdateNotification(L.T(K.Running));
             }
             catch (Exception ex)
             {
-                UpdateNotification("启动异常: " + Trim(ex.Message, 28));
+                UpdateNotification(L.T(K.ErrStartException, Trim(ex.Message, 28)));
             }
         });
 
@@ -88,8 +88,8 @@ public class FrpForegroundService : Service
             var mgr = (NotificationManager?)GetSystemService(NotificationService);
             if (mgr?.GetNotificationChannel(ChannelId) == null)
             {
-                var channel = new NotificationChannel(ChannelId, "FRP 运行", NotificationImportance.Low)
-                { Description = "FRP 前台服务" };
+                var channel = new NotificationChannel(ChannelId, L.T(K.ChannelName), NotificationImportance.Low)
+                { Description = L.T(K.ChannelDescription) };
                 mgr?.CreateNotificationChannel(channel);
             }
         }
@@ -107,7 +107,7 @@ public class FrpForegroundService : Service
 
         return new NotificationCompat.Builder(this, ChannelId)
             .SetOngoing(true)
-            .SetContentTitle("FRP 服务")
+            .SetContentTitle(L.T(K.NotificationTitle))
             .SetContentText(state)
             .SetSmallIcon(Android.Resource.Drawable.StatSysDataBluetooth)
             .SetStyle(new NotificationCompat.BigTextStyle().BigText(state))
@@ -119,9 +119,9 @@ public class FrpForegroundService : Service
 
     string ProfileState(FrpType type)
     {
-        if (_manager == null || !_manager.IsRunning(type)) return "off";
+        if (_manager == null || !_manager.IsRunning(type)) return L.T(K.StatusOff);
 
-        return _manager.GetRunningProfileName(type) ?? "on";
+        return _manager.GetRunningProfileName(type) ?? L.T(K.StatusOn);
     }
 
     void UpdateNotification(string? statusOverride = null)

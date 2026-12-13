@@ -1,6 +1,18 @@
 @page "/about"
+@implements IDisposable
 
-<h3>About</h3>
+<h3>@L.T(K.About)</h3>
 <p>
-    项目主页: <a href="https://github.com/qiuhaotc/frp_android" target="_blank">https://github.com/qiuhaotc/frp_android</a>
+    @L.T(K.ProjectHome) <a href="https://github.com/qiuhaotc/frp_android" target="_blank">https://github.com/qiuhaotc/frp_android</a>
 </p>
+
+@code {
+    protected override void OnInitialized()
+        => LanguageService.Changed += OnLanguageChanged;
+
+    void OnLanguageChanged()
+        => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+        => LanguageService.Changed -= OnLanguageChanged;
+}

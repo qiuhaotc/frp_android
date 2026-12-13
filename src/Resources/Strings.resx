@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve"><value>FRP Manager</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="ProjectHome" xml:space="preserve"><value>Project homepage:</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="Load" xml:space="preserve"><value>Load</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Save as</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="ClearView" xml:space="preserve"><value>Clear view</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions...</value></data>
+  <data name="BootAutoFrpc" xml:space="preserve"><value>Auto-start frpc on boot</value></data>
+  <data name="BootAutoFrps" xml:space="preserve"><value>Auto-start frps on boot</value></data>
+  <data name="SaveBoot" xml:space="preserve"><value>Save boot options</value></data>
+  <data name="ForegroundRun" xml:space="preserve"><value>Keep alive</value></data>
+  <data name="ForegroundHint" xml:space="preserve"><value>Background &amp; notification access</value></data>
+  <data name="FrpcConfig" xml:space="preserve"><value>frpc config</value></data>
+  <data name="FrpsConfig" xml:space="preserve"><value>frps config</value></data>
+  <data name="NotRunning" xml:space="preserve"><value>Not running</value></data>
+  <data name="Running" xml:space="preserve"><value>Running</value></data>
+  <data name="RunningProfile" xml:space="preserve"><value>Running · {0}</value></data>
+  <data name="LiveLogs" xml:space="preserve"><value>Live logs (max 1000, newest first)</value></data>
+  <data name="NoLogs" xml:space="preserve"><value>No logs</value></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profile name</value></data>
+  <data name="EnterProfileName" xml:space="preserve"><value>Enter profile name</value></data>
+  <data name="NewProfile" xml:space="preserve"><value>New profile</value></data>
+  <data name="RenameProfile" xml:space="preserve"><value>Rename profile</value></data>
+  <data name="DeleteProfile" xml:space="preserve"><value>Delete profile</value></data>
+  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Delete profile {0}?</value></data>
+  <data name="DiscardTitle" xml:space="preserve"><value>Discard unsaved changes</value></data>
+  <data name="DiscardMessage" xml:space="preserve"><value>The current edits are not saved. Continuing will lose your changes. Continue?</value></data>
+  <data name="PickTomlTitle" xml:space="preserve"><value>Select a .toml config file</value></data>
+  <data name="LogBootSaved" xml:space="preserve"><value>Boot options saved</value></data>
+  <data name="LogForegroundRequested" xml:space="preserve"><value>Foreground service start requested</value></data>
+  <data name="LogSwitched" xml:space="preserve"><value>{0} profile switched: {1}</value></data>
+  <data name="LogRestarted" xml:space="preserve"><value>Restarted with new profile: {0}</value></data>
+  <data name="LogReloaded" xml:space="preserve"><value>{0} reloaded: {1}</value></data>
+  <data name="LogSaved" xml:space="preserve"><value>{0} saved: {1}</value></data>
+  <data name="LogSavedAs" xml:space="preserve"><value>{0} saved as: {1}</value></data>
+  <data name="LogCreated" xml:space="preserve"><value>{0} created: {1}</value></data>
+  <data name="LogRenamed" xml:space="preserve"><value>{0} renamed: {1} → {2}</value></data>
+  <data name="LogDeleted" xml:space="preserve"><value>{0} deleted: {1}</value></data>
+  <data name="LogRunningUsesOld" xml:space="preserve"><value>The running process still uses the previous config</value></data>
+  <data name="LogRestartToApply" xml:space="preserve"><value>This profile is running; changes apply after restart</value></data>
+  <data name="LogUnsavedBeforeStart" xml:space="preserve"><value>Unsaved changes; save before starting</value></data>
+  <data name="LogStopped" xml:space="preserve"><value>{0} stopped</value></data>
+  <data name="ErrOnlyToml" xml:space="preserve"><value>Only .toml files are supported: {0}</value></data>
+  <data name="ErrFileTooLarge" xml:space="preserve"><value>File too large (&gt;512KB)</value></data>
+  <data name="ErrTomlInvalid" xml:space="preserve"><value>Invalid toml content: must contain '='</value></data>
+  <data name="LogImported" xml:space="preserve"><value>Imported: {0} → {1}</value></data>
+  <data name="ErrImportFailed" xml:space="preserve"><value>Import failed: {0}</value></data>
+  <data name="ErrImportUnsupported" xml:space="preserve"><value>Import is not supported on this platform</value></data>
+  <data name="NoProfileAvailable" xml:space="preserve"><value>No profile available</value></data>
+  <data name="ErrProfileNotFound" xml:space="preserve"><value>Profile not found</value></data>
+  <data name="ErrSaveProfile" xml:space="preserve"><value>Failed to save profile: {0}</value></data>
+  <data name="ErrCreateProfile" xml:space="preserve"><value>Failed to create profile: {0}</value></data>
+  <data name="ErrNameEmpty" xml:space="preserve"><value>Name cannot be empty</value></data>
+  <data name="ErrNameTooLong" xml:space="preserve"><value>Name too long (max {0} characters)</value></data>
+  <data name="ErrNameExists" xml:space="preserve"><value>Name already exists</value></data>
+  <data name="ErrProfileRunning" xml:space="preserve"><value>Profile is running; stop it first</value></data>
+  <data name="ErrDeleteProfileFile" xml:space="preserve"><value>Failed to delete profile file: {0}</value></data>
+  <data name="ErrRecreateDefault" xml:space="preserve"><value>Failed to recreate the default profile: {0}</value></data>
+  <data name="AlreadyRunning" xml:space="preserve"><value>{0} is already running</value></data>
+  <data name="ErrBinaryMissing" xml:space="preserve"><value>Binary not found: {0}</value></data>
+  <data name="ErrConfigMissing" xml:space="preserve"><value>Config file not found: {0}</value></data>
+  <data name="ErrStartFailed" xml:space="preserve"><value>Failed to start</value></data>
+  <data name="ErrPermission" xml:space="preserve"><value>Permission error: {0}</value></data>
+  <data name="ErrStartException" xml:space="preserve"><value>Start error: {0}</value></data>
+  <data name="StartOk" xml:space="preserve"><value>Started</value></data>
+  <data name="ErrLogCapture" xml:space="preserve"><value>Log capture error: {0}</value></data>
+  <data name="Exited" xml:space="preserve"><value>Exited</value></data>
+  <data name="StoppedState" xml:space="preserve"><value>Stopped</value></data>
+  <data name="ErrStopException" xml:space="preserve"><value>Stop error: {0}</value></data>
+  <data name="DefaultProfileName" xml:space="preserve"><value>Default</value></data>
+  <data name="ImportedProfileName" xml:space="preserve"><value>Imported profile</value></data>
+  <data name="ErrNativeLibDir" xml:space="preserve"><value>Failed to get nativeLibraryDir: {0}</value></data>
+  <data name="ErrMigrateConfigs" xml:space="preserve"><value>Failed to migrate legacy profiles: {0}</value></data>
+  <data name="ErrMigrateBoot" xml:space="preserve"><value>Failed to migrate boot options: {0}</value></data>
+  <data name="ErrSaveSettings" xml:space="preserve"><value>Failed to save settings: {0}</value></data>
+  <data name="ChannelName" xml:space="preserve"><value>FRP running</value></data>
+  <data name="ChannelDescription" xml:space="preserve"><value>FRP foreground service</value></data>
+  <data name="NotificationTitle" xml:space="preserve"><value>FRP service</value></data>
+  <data name="Initializing" xml:space="preserve"><value>Initializing...</value></data>
+  <data name="StatusOff" xml:space="preserve"><value>off</value></data>
+  <data name="StatusOn" xml:space="preserve"><value>on</value></data>
+  <data name="FollowSystem" xml:space="preserve"><value>Follow system ({0})</value></data>
+</root>

@@ -3,84 +3,87 @@
 @inject FrpAndroid.Services.FrpManager Manager
 @inject IServiceProvider Services
 @using FrpAndroid.Services
+@implements IDisposable
 
-<h3 class="mb-3">FRP 管理</h3>
+<h3 class="mb-3">@L.T(K.Title)</h3>
 <div class="card mb-3">
   <div class="card-body d-flex flex-wrap align-items-center gap-3">
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="ckFrpcBoot" @bind="autoStartFrpc" />
-      <label class="form-check-label" for="ckFrpcBoot">开机自启 frpc</label>
+      <label class="form-check-label" for="ckFrpcBoot">@L.T(K.BootAutoFrpc)</label>
     </div>
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="ckFrpsBoot" @bind="autoStartFrps" />
-      <label class="form-check-label" for="ckFrpsBoot">开机自启 frps</label>
+      <label class="form-check-label" for="ckFrpsBoot">@L.T(K.BootAutoFrps)</label>
     </div>
-    <button class="btn btn-sm btn-primary" @onclick="SaveBootOptions">保存开机启动</button>
-    <button class="btn btn-sm btn-outline-secondary" @onclick="StartForegroundService">前台常驻</button>
-    <small class="text-muted">需要允许后台与通知权限</small>
+    <button class="btn btn-sm btn-primary" @onclick="SaveBootOptions">@L.T(K.SaveBoot)</button>
+    <div class="d-flex align-items-center gap-2 text-nowrap">
+      <button class="btn btn-sm btn-outline-secondary" @onclick="StartForegroundService">@L.T(K.ForegroundRun)</button>
+      <small class="text-muted text-truncate" style="min-width:0">@L.T(K.ForegroundHint)</small>
+    </div>
   </div>
 </div>
 
 <div class="row g-3">
   <div class="col-12 col-md-6">
     <div class="card h-100">
-      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span>frpc 配置</span>
-        <select class="form-select form-select-sm" style="max-width:180px" @bind="selectedFrpcId" @bind:after="OnFrpcSelectionChanged">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <span class="text-nowrap flex-shrink-0">@L.T(K.FrpcConfig)</span>
+        <select class="form-select form-select-sm" style="max-width:180px;min-width:0" @bind="selectedFrpcId" @bind:after="OnFrpcSelectionChanged">
           @foreach (var p in frpcProfiles)
           {
             <option value="@p.Id">@p.Name</option>
           }
         </select>
-        <span class="badge bg-@(BadgeClass(FrpType.Frpc))">@BadgeText(FrpType.Frpc)</span>
+        <span class="badge text-truncate bg-@(BadgeClass(FrpType.Frpc))" style="min-width:0">@BadgeText(FrpType.Frpc)</span>
       </div>
       <div class="card-body p-2">
         <textarea class="form-control" style="height:220px" @bind="frpcConfig"></textarea>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">
-        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frpc))">新建</button>
-        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frpc))">保存</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frpc))">@L.T(K.New)</button>
+        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frpc))">@L.T(K.Save)</button>
         <select class="form-select form-select-sm" style="max-width:110px" @bind="frpcAction" @bind:after="OnFrpcActionChanged">
-          <option value="">操作…</option>
-          <option value="load">加载</option>
-          <option value="saveas">另存为</option>
-          <option value="rename">重命名</option>
-          <option value="delete">删除</option>
-          <option value="import">导入</option>
+          <option value="">@L.T(K.Actions)</option>
+          <option value="load">@L.T(K.Load)</option>
+          <option value="saveas">@L.T(K.SaveAs)</option>
+          <option value="rename">@L.T(K.Rename)</option>
+          <option value="delete">@L.T(K.Delete)</option>
+          <option value="import">@L.T(K.Import)</option>
         </select>
-        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frpc))">启动</button>
-        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frpc))">停止</button>
+        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frpc))">@L.T(K.Start)</button>
+        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frpc))">@L.T(K.Stop)</button>
       </div>
     </div>
   </div>
   <div class="col-12 col-md-6">
     <div class="card h-100">
-      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span>frps 配置</span>
-        <select class="form-select form-select-sm" style="max-width:180px" @bind="selectedFrpsId" @bind:after="OnFrpsSelectionChanged">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <span class="text-nowrap flex-shrink-0">@L.T(K.FrpsConfig)</span>
+        <select class="form-select form-select-sm" style="max-width:180px;min-width:0" @bind="selectedFrpsId" @bind:after="OnFrpsSelectionChanged">
           @foreach (var p in frpsProfiles)
           {
             <option value="@p.Id">@p.Name</option>
           }
         </select>
-        <span class="badge bg-@(BadgeClass(FrpType.Frps))">@BadgeText(FrpType.Frps)</span>
+        <span class="badge text-truncate bg-@(BadgeClass(FrpType.Frps))" style="min-width:0">@BadgeText(FrpType.Frps)</span>
       </div>
       <div class="card-body p-2">
         <textarea class="form-control" style="height:220px" @bind="frpsConfig"></textarea>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">
-        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frps))">新建</button>
-        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frps))">保存</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frps))">@L.T(K.New)</button>
+        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frps))">@L.T(K.Save)</button>
         <select class="form-select form-select-sm" style="max-width:110px" @bind="frpsAction" @bind:after="OnFrpsActionChanged">
-          <option value="">操作…</option>
-          <option value="load">加载</option>
-          <option value="saveas">另存为</option>
-          <option value="rename">重命名</option>
-          <option value="delete">删除</option>
-          <option value="import">导入</option>
+          <option value="">@L.T(K.Actions)</option>
+          <option value="load">@L.T(K.Load)</option>
+          <option value="saveas">@L.T(K.SaveAs)</option>
+          <option value="rename">@L.T(K.Rename)</option>
+          <option value="delete">@L.T(K.Delete)</option>
+          <option value="import">@L.T(K.Import)</option>
         </select>
-        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frps))">启动</button>
-        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frps))">停止</button>
+        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frps))">@L.T(K.Start)</button>
+        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frps))">@L.T(K.Stop)</button>
       </div>
     </div>
   </div>
@@ -88,14 +91,14 @@
 
 <div class="card mt-3">
   <div class="card-header d-flex align-items-center gap-2">
-    <span>实时日志 (最多 1000 条, 新→旧)</span>
-    <button class="btn btn-sm btn-outline-secondary" @onclick="RefreshLogs">刷新</button>
-    <button class="btn btn-sm btn-outline-danger" @onclick="ClearLogs">清空显示</button>
+    <span>@L.T(K.LiveLogs)</span>
+    <button class="btn btn-sm btn-outline-secondary" @onclick="RefreshLogs">@L.T(K.Refresh)</button>
+    <button class="btn btn-sm btn-outline-danger" @onclick="ClearLogs">@L.T(K.ClearView)</button>
   </div>
   <div class="card-body p-2" style="max-height:320px;overflow:auto;font-family:monospace;font-size:12px" @ref="logDiv">
     @if (logs.Count == 0)
     {
-      <div class="text-muted">无日志</div>
+      <div class="text-muted">@L.T(K.NoLogs)</div>
     }
     else
     {
@@ -127,6 +130,7 @@
 
     protected override void OnInitialized()
     {
+        LanguageService.Changed += OnLanguageChanged;
         Manager.OnLog += OnLog;
         RefreshProfiles(FrpType.Frpc);
         RefreshProfiles(FrpType.Frps);
@@ -135,6 +139,9 @@
         LoadBootOptions();
         LoadBufferedLogs();
     }
+
+    void OnLanguageChanged()
+        => InvokeAsync(StateHasChanged);
 
     void LoadBufferedLogs()
     {
@@ -152,7 +159,7 @@
     void SaveBootOptions()
     {
         Manager.SaveAutoStartOptions(autoStartFrpc, autoStartFrps);
-        AddUiLog("BOOT", "保存开机设置");
+        AddUiLog("BOOT", L.T(K.LogBootSaved));
     }
 
     void StartForegroundService()
@@ -160,7 +167,7 @@
 #if ANDROID
         var ctrl = Services.GetService<IFrpForegroundController>();
         ctrl?.EnsureServiceRunning(autoStartFrpc, autoStartFrps);
-        AddUiLog("SVC", "已请求前台服务启动");
+        AddUiLog("SVC", L.T(K.LogForegroundRequested));
 #endif
     }
 
@@ -232,10 +239,10 @@
 
     string BadgeText(FrpType type)
     {
-        if (!Manager.IsRunning(type)) return "未运行";
+        if (!Manager.IsRunning(type)) return L.T(K.NotRunning);
 
         var name = Manager.GetRunningProfileName(type);
-        return "运行中 · " + (string.IsNullOrEmpty(name) ? "?" : name);
+        return L.T(K.RunningProfile, string.IsNullOrEmpty(name) ? "?" : name);
     }
 
     string BadgeClass(FrpType type)
@@ -256,7 +263,7 @@
         var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
         if (page == null) return false;
 
-        return await page.DisplayAlertAsync(title, message, "确定", "取消");
+        return await page.DisplayAlertAsync(title, message, L.T(K.OK), L.T(K.Cancel));
     }
 
     static async Task<string?> PromptNameAsync(string title, string initialValue)
@@ -264,11 +271,11 @@
         var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
         if (page == null) return null;
 
-        return await page.DisplayPromptAsync(title, "输入配置名称", "确定", "取消", "配置名称", 64, Keyboard.Text, initialValue);
+        return await page.DisplayPromptAsync(title, L.T(K.EnterProfileName), L.T(K.OK), L.T(K.Cancel), L.T(K.ProfileNamePlaceholder), 64, Keyboard.Text, initialValue);
     }
 
     Task<bool> ConfirmDiscardAsync()
-        => ConfirmAsync("放弃未保存修改", "当前编辑内容尚未保存, 继续操作将丢失修改, 是否继续?");
+        => ConfirmAsync(L.T(K.DiscardTitle), L.T(K.DiscardMessage));
 
     // ---------- 选择与切换 ----------
 
@@ -320,12 +327,12 @@
         RefreshProfiles(type);
         LoadEditor(type);
         var name = Manager.GetProfile(type, newId)?.Name ?? newId;
-        AddUiLog("SWITCH", TypeLabel(type) + " 切换配置: " + name);
+        AddUiLog("SWITCH", L.T(K.LogSwitched, TypeLabel(type), name));
 
         if (wasRunning)
         {
             var start = await StartProcessAsync(type);
-            AddUiLog("SWITCH", "已按新配置重启: " + start.message);
+            AddUiLog("SWITCH", L.T(K.LogRestarted, start.message));
         }
     }
 
@@ -374,7 +381,7 @@
         if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
 
         LoadEditor(type);
-        AddUiLog("CFG", TypeLabel(type) + " 已重新加载: " + (Manager.GetSelectedProfile(type)?.Name ?? "?"));
+        AddUiLog("CFG", L.T(K.LogReloaded, TypeLabel(type), Manager.GetSelectedProfile(type)?.Name ?? "?"));
     }
 
     Task SaveCurrentAsync(FrpType type)
@@ -382,7 +389,7 @@
         var profile = Manager.GetSelectedProfile(type);
         if (profile == null)
         {
-            AddUiLog("ERR", "没有可用配置");
+            AddUiLog("ERR", L.T(K.NoProfileAvailable));
             return Task.CompletedTask;
         }
 
@@ -395,10 +402,10 @@
         }
 
         SetEditorContent(type, content);
-        AddUiLog("CFG", TypeLabel(type) + " 已保存: " + profile.Name);
+        AddUiLog("CFG", L.T(K.LogSaved, TypeLabel(type), profile.Name));
         if (Manager.IsProfileRunning(type, profile.Id))
         {
-            AddUiLog("CFG", "该配置正在运行, 重启后生效");
+            AddUiLog("CFG", L.T(K.LogRestartToApply));
         }
 
         return Task.CompletedTask;
@@ -406,7 +413,7 @@
 
     async Task SaveAsAsync(FrpType type)
     {
-        var name = await PromptNameAsync("另存为", string.Empty);
+        var name = await PromptNameAsync(L.T(K.SaveAs), string.Empty);
         if (name == null) return;
 
         var content = GetEditorContent(type);
@@ -419,10 +426,10 @@
 
         RefreshProfiles(type);
         SetEditorContent(type, content);
-        AddUiLog("CFG", TypeLabel(type) + " 已另存为: " + result.profile!.Name);
+        AddUiLog("CFG", L.T(K.LogSavedAs, TypeLabel(type), result.profile!.Name));
         if (Manager.IsRunning(type))
         {
-            AddUiLog("CFG", "运行中进程仍使用原配置");
+            AddUiLog("CFG", L.T(K.LogRunningUsesOld));
         }
     }
 
@@ -430,7 +437,7 @@
     {
         if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
 
-        var name = await PromptNameAsync("新建配置", string.Empty);
+        var name = await PromptNameAsync(L.T(K.NewProfile), string.Empty);
         if (name == null) return;
 
         var template = Manager.GetTemplate(type);
@@ -443,10 +450,10 @@
 
         RefreshProfiles(type);
         SetEditorContent(type, template);
-        AddUiLog("CFG", TypeLabel(type) + " 已新建: " + result.profile!.Name);
+        AddUiLog("CFG", L.T(K.LogCreated, TypeLabel(type), result.profile!.Name));
         if (Manager.IsRunning(type))
         {
-            AddUiLog("CFG", "运行中进程仍使用原配置");
+            AddUiLog("CFG", L.T(K.LogRunningUsesOld));
         }
     }
 
@@ -455,12 +462,12 @@
         var profile = Manager.GetSelectedProfile(type);
         if (profile == null)
         {
-            AddUiLog("ERR", "没有可用配置");
+            AddUiLog("ERR", L.T(K.NoProfileAvailable));
             return;
         }
 
         var oldName = profile.Name;
-        var name = await PromptNameAsync("重命名配置", oldName);
+        var name = await PromptNameAsync(L.T(K.RenameProfile), oldName);
         if (name == null) return;
 
         var result = Manager.RenameProfile(type, profile.Id, name);
@@ -471,7 +478,7 @@
         }
 
         RefreshProfiles(type);
-        AddUiLog("CFG", TypeLabel(type) + " 已重命名: " + oldName + " → " + Manager.GetProfile(type, profile.Id)?.Name);
+        AddUiLog("CFG", L.T(K.LogRenamed, TypeLabel(type), oldName, Manager.GetProfile(type, profile.Id)?.Name));
     }
 
     async Task DeleteAsync(FrpType type)
@@ -479,13 +486,13 @@
         var profile = Manager.GetSelectedProfile(type);
         if (profile == null)
         {
-            AddUiLog("ERR", "没有可用配置");
+            AddUiLog("ERR", L.T(K.NoProfileAvailable));
             return;
         }
 
         if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
 
-        var confirmed = await ConfirmAsync("删除配置", $"确定删除配置 {profile.Name}？");
+        var confirmed = await ConfirmAsync(L.T(K.DeleteProfile), L.T(K.DeleteProfileConfirm, profile.Name));
         if (!confirmed) return;
 
         var deletedName = profile.Name;
@@ -498,7 +505,7 @@
 
         RefreshProfiles(type);
         LoadEditor(type);
-        AddUiLog("CFG", TypeLabel(type) + " 已删除配置: " + deletedName);
+        AddUiLog("CFG", L.T(K.LogDeleted, TypeLabel(type), deletedName));
     }
 
     // ---------- 启动 / 停止 ----------
@@ -507,7 +514,7 @@
     {
         if (IsDirty(type))
         {
-            AddUiLog("ACT", "存在未保存修改, 请先保存再启动");
+            AddUiLog("ACT", L.T(K.LogUnsavedBeforeStart));
             return;
         }
 
@@ -528,11 +535,11 @@
     {
         if (type == FrpType.Frpc)
         {
-            if (Manager.StopFrpc()) AddUiLog("ACT", "frpc stopped");
+            if (Manager.StopFrpc()) AddUiLog("ACT", L.T(K.LogStopped, "frpc"));
         }
         else
         {
-            if (Manager.StopFrps()) AddUiLog("ACT", "frps stopped");
+            if (Manager.StopFrps()) AddUiLog("ACT", L.T(K.LogStopped, "frps"));
         }
     }
 
@@ -552,13 +559,13 @@
 #if ANDROID
         try
         {
-            var result = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "选择 .toml 配置文件" });
+            var result = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = L.T(K.PickTomlTitle) });
             if (result == null) return;
 
             var name = result.FileName ?? string.Empty;
             if (!name.EndsWith(".toml", StringComparison.OrdinalIgnoreCase))
             {
-                AddUiLog("ERR", "仅支持 .toml 文件: " + name);
+                AddUiLog("ERR", L.T(K.ErrOnlyToml, name));
                 return;
             }
 
@@ -567,7 +574,7 @@
             {
                 if (stream.CanSeek && stream.Length > ImportMaxBytes)
                 {
-                    AddUiLog("ERR", "文件过大(>512KB)");
+                    AddUiLog("ERR", L.T(K.ErrFileTooLarge));
                     return;
                 }
             }
@@ -577,7 +584,7 @@
             var content = await reader.ReadToEndAsync();
             if (!IsValidToml(content))
             {
-                AddUiLog("ERR", "toml 内容校验失败, 必须包含 '='");
+                AddUiLog("ERR", L.T(K.ErrTomlInvalid));
                 return;
             }
 
@@ -590,21 +597,25 @@
 
             RefreshProfiles(type);
             SetEditorContent(type, content);
-            AddUiLog("IMP", "导入成功: " + name + " → " + imported.profile!.Name);
+            AddUiLog("IMP", L.T(K.LogImported, name, imported.profile!.Name));
             if (Manager.IsRunning(type))
             {
-                AddUiLog("IMP", "运行中进程仍使用原配置");
+                AddUiLog("IMP", L.T(K.LogRunningUsesOld));
             }
         }
         catch (Exception ex)
         {
-            AddUiLog("ERR", "导入失败: " + ex.Message);
+            AddUiLog("ERR", L.T(K.ErrImportFailed, ex.Message));
         }
 #else
-        AddUiLog("ERR", "当前平台不支持导入");
+        AddUiLog("ERR", L.T(K.ErrImportUnsupported));
         await Task.CompletedTask;
 #endif
     }
 
-    public void Dispose() { Manager.OnLog -= OnLog; }
+    public void Dispose()
+    {
+        Manager.OnLog -= OnLog;
+        LanguageService.Changed -= OnLanguageChanged;
+    }
 }
