@@ -9,25 +9,27 @@
 
 English | [中文文档](README.md)
 
-A lightweight .NET MAUI Android app to run and manage frp (both frpc & frps) directly on a phone / TV box.
+A lightweight .NET MAUI Android app to run and manage frp (both frpc & frps) directly on a phone / TV box, with multiple config profiles and an English / Chinese UI.
 
-![Screenshot](FrpInfo/screenshot.jpg)
+![Screenshot](FrpInfo/Screenshot_EN.jpg)
 
 ## Features
 
 - Start / stop frpc and frps (downloaded and bundled at build time; no runtime download; see release notes for the frp version)
-- Auto-generate default `frpc.toml` / `frps.toml` on first launch
+- Multiple config profiles per type: create, save, save as, rename, delete, and import
+- Switching profiles while running restarts only the affected process; status badge and notification show the active profile
 - In-app config editing & saving
 - Real-time log view (ANSI colors / control chars stripped)
 - Foreground service to reduce process killing
+- English / Chinese UI, follows the system language by default with a manual override
 - No root, small footprint, clean UI
 
 ## Quick Start
 
 1. Install & open the app
-2. First launch writes default `frpc.toml` / `frps.toml`
-3. Edit configs in-app (e.g. expose an intranet service)
-4. Start frpc or frps and watch logs to verify
+2. First launch creates a "Default" profile for frpc / frps; legacy `frpc.toml` / `frps.toml` and boot options are migrated automatically
+3. Pick or create a profile and edit it in-app (e.g. expose an intranet service)
+4. Start frpc or frps and watch logs to verify; switching profiles while running restarts the affected process
 
 Stop: tap the corresponding stop button. Force closing / system cleanup will terminate tunnels.
 
@@ -112,7 +114,6 @@ src/
 ## Roadmap (potential)
 
 - Simple graphical config wizard
-- Multiple config profiles / templates
 - Keep-alive & scheduled restart
 
 ## License

@@ -4,7 +4,7 @@
     <File Path="../.github/workflows/release-android.yml" />
     <File Path="../.gitignore" />
     <File Path="../FrpInfo/FrpAndroid.md" />
-    <File Path="../Readme.md" />
+    <File Path="../README.md" />
     <File Path="../README_en.md" />
   </Folder>
   <Project Path="FrpAndroid.csproj">
