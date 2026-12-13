@@ -9,7 +9,7 @@
 
 [English](README_en.md) | 中文文档
 
-基于 .NET MAUI 的轻量级 Android 应用，在手机 / 电视盒子上本地运行与管理 frp，支持同时启动 frpc、frps，并提供多配置管理与中英文界面。
+基于 .NET MAUI 的轻量级 Android 应用（支持 Android 7.0 及以上，arm64-v8a / armeabi-v7a），在手机 / 电视盒子上本地运行与管理 frp，支持同时启动 frpc、frps，并提供多配置管理与中英文界面。
 
 ![应用截图](FrpInfo/Screenshot_CN.jpg)
 
@@ -21,6 +21,7 @@
 - 内置配置文件在线编辑与保存
 - 实时日志查看（已过滤 ANSI 颜色/控制字符）
 - 前台常驻服务，降低被系统回收概率
+- 开机自启：可分别设置 frpc / frps 随设备启动
 - 中英文界面，默认跟随系统语言，也可手动切换
 - 无需 root，体积小，界面简洁
 
@@ -30,6 +31,7 @@
 2. 首次启动会自动创建名为“默认”的 frpc / frps 配置；旧版 `frpc.toml` / `frps.toml` 与开机选项会自动迁移
 3. 在应用内选择或新建配置并编辑（示例：为内网服务做穿透）
 4. 分别点击启动 frpc 或 frps，查看实时日志确认状态；运行中切换配置会自动重启对应进程
+5. 如需随设备启动，可勾选对应的开机自启选项并保存
 
 停止：点击对应停止按钮；若强制结束应用/系统清理后台，隧道将被关闭。
 
@@ -83,16 +85,6 @@ dotnet build src/FrpAndroid.csproj -c Release -f net10.0-android -p:FrpVersion=0
 
 任何一项缺失都会停止公开发布，不使用临时 debug 签名替代。`GITHUB_TOKEN` 由 Actions 自动提供；构建发布作业需要仓库内容写权限。
 
-### 停止跟踪旧二进制
-
-构建已经不再读取 `Resources/Raw` 下的旧 `.so`，忽略规则也已添加。若这些文件已被 Git 跟踪，`.gitignore` 不会自动移除索引；需在仓库根目录执行一次：
-
-```powershell
-git rm --cached --ignore-unmatch -- src/Resources/Raw/arm64-v8a/libfrpc.so src/Resources/Raw/arm64-v8a/libfrps.so src/Resources/Raw/armeabi-v7a/libfrpc.so src/Resources/Raw/armeabi-v7a/libfrps.so
-```
-
-此命令保留本地文件，下一次提交开始不再跟踪它们，不重写已有历史。旧提交中的二进制仍然存在。
-
 ## 目录概览
 
 ```text
@@ -109,12 +101,13 @@ src/
 ## 注意事项
 
 - 默认配置仅示例，请务必根据实际网络与安全需求修改后再暴露服务
-- 系统节电/后台限制可能仍导致进程被终止
+- `Resources/Raw` 下的旧 `.so` 已不再参与构建，也不再被 Git 跟踪，本地遗留文件可安全删除
+- Android 13+ 需授予通知权限才能显示前台服务通知；系统节电/后台限制仍可能终止进程
 
 ## 路线 (可能)
 
 - 简易图形化配置向导
-- 后台保活与定时重启
+- 定时重启与更可靠的后台保活
 
 ## 许可
 

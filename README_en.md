@@ -9,7 +9,7 @@
 
 English | [中文文档](README.md)
 
-A lightweight .NET MAUI Android app to run and manage frp (both frpc & frps) directly on a phone / TV box, with multiple config profiles and an English / Chinese UI.
+A lightweight .NET MAUI Android app (Android 7.0+, arm64-v8a / armeabi-v7a) to run and manage frp (both frpc & frps) directly on a phone / TV box, with multiple config profiles and an English / Chinese UI.
 
 ![Screenshot](FrpInfo/Screenshot_EN.jpg)
 
@@ -21,6 +21,7 @@ A lightweight .NET MAUI Android app to run and manage frp (both frpc & frps) dir
 - In-app config editing & saving
 - Real-time log view (ANSI colors / control chars stripped)
 - Foreground service to reduce process killing
+- Auto-start frpc / frps on boot, configurable separately
 - English / Chinese UI, follows the system language by default with a manual override
 - No root, small footprint, clean UI
 
@@ -30,6 +31,7 @@ A lightweight .NET MAUI Android app to run and manage frp (both frpc & frps) dir
 2. First launch creates a "Default" profile for frpc / frps; legacy `frpc.toml` / `frps.toml` and boot options are migrated automatically
 3. Pick or create a profile and edit it in-app (e.g. expose an intranet service)
 4. Start frpc or frps and watch logs to verify; switching profiles while running restarts the affected process
+5. Enable the corresponding auto-start option and save if the process should start after boot
 
 Stop: tap the corresponding stop button. Force closing / system cleanup will terminate tunnels.
 
@@ -83,16 +85,6 @@ Configure the existing signing secrets under **Settings > Secrets and variables 
 
 Any missing value stops public release creation; temporary debug signing is not used. Actions supplies `GITHUB_TOKEN` automatically. The publishing job requires repository contents write permission.
 
-### Stop Tracking Legacy Binaries
-
-Builds no longer read the old `.so` files under `Resources/Raw`, and ignore rules have been added. For already tracked files, `.gitignore` does not remove them from the index. Run once from the repository root:
-
-```powershell
-git rm --cached --ignore-unmatch -- src/Resources/Raw/arm64-v8a/libfrpc.so src/Resources/Raw/arm64-v8a/libfrps.so src/Resources/Raw/armeabi-v7a/libfrpc.so src/Resources/Raw/armeabi-v7a/libfrps.so
-```
-
-This preserves local files and stops tracking them in the next commit, without rewriting existing history. Binaries in older commits remain there.
-
 ## Structure
 
 ```text
@@ -109,12 +101,13 @@ src/
 ## Notes
 
 - Default configs are examples: harden & adjust before exposing services publicly
-- System battery / background limits may still terminate the process
+- Old `.so` files under `Resources/Raw` are no longer used by builds or tracked by Git; leftover local copies can be deleted safely
+- Android 13+ requires notification permission to show the foreground service notification; system battery / background limits may still terminate the process
 
 ## Roadmap (potential)
 
 - Simple graphical config wizard
-- Keep-alive & scheduled restart
+- Scheduled restarts and more reliable background keep-alive
 
 ## License
 
