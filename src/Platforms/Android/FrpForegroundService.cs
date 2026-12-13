@@ -45,6 +45,7 @@ public class FrpForegroundService : Service
         {
             // 仅订阅状态事件（不再根据日志刷新）
             _manager.OnStateChanged += Manager_OnStateChanged;
+            _manager.OnProfilesChanged += Manager_OnProfilesChanged;
             _subscribed = true;
         }
 
@@ -74,6 +75,12 @@ public class FrpForegroundService : Service
         UpdateNotification();
     }
 
+    void Manager_OnProfilesChanged(object? sender, EventArgs e)
+    {
+        // 重命名等配置变更后刷新通知中的配置名
+        UpdateNotification();
+    }
+
     void CreateChannel()
     {
         if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
@@ -90,9 +97,7 @@ public class FrpForegroundService : Service
 
     Notification BuildNotification(string? statusOverride = null)
     {
-        var frpcState = _manager?.IsRunning(FrpType.Frpc) == true ? "on" : "off";
-        var frpsState = _manager?.IsRunning(FrpType.Frps) == true ? "on" : "off";
-        var state = statusOverride ?? $"frpc:{frpcState} frps:{frpsState}";
+        var state = statusOverride ?? $"frpc:{ProfileState(FrpType.Frpc)} frps:{ProfileState(FrpType.Frps)}";
 
         var pendingIntent = PendingIntent.GetActivity(
             this,
@@ -112,6 +117,13 @@ public class FrpForegroundService : Service
 
     static string Trim(string s, int max) => s.Length <= max ? s : s[..max];
 
+    string ProfileState(FrpType type)
+    {
+        if (_manager == null || !_manager.IsRunning(type)) return "off";
+
+        return _manager.GetRunningProfileName(type) ?? "on";
+    }
+
     void UpdateNotification(string? statusOverride = null)
     {
         NotificationManagerCompat.From(this).Notify(NotificationId, BuildNotification(statusOverride));
@@ -122,6 +134,7 @@ public class FrpForegroundService : Service
         if (_manager != null && _subscribed)
         {
             _manager.OnStateChanged -= Manager_OnStateChanged;
+            _manager.OnProfilesChanged -= Manager_OnProfilesChanged;
             _subscribed = false;
         }
         IsRunning = false;

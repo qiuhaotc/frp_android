@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Android.Content.PM;
 using AApp = Android.App.Application;
@@ -8,18 +9,31 @@ public class FrpManager
 {
     // 单独放置正则常量 (使用 verbatim + 双反斜杠 正确转义)
     static readonly Regex AnsiRegex = new(@"\x1B\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
+
+    const string LegacyBootOptionsFileName = "frp_boot_opts.json";
+    const string DefaultProfileName = "默认";
+    const int MaxProfileNameLength = 64;
+
+    public const string FrpcTemplate = "serverAddr = \"127.0.0.1\"\nserverPort = 7000\n\n[[proxies]]\nname = \"test-tcp\"\ntype = \"tcp\"\nlocalIP = \"127.0.0.1\"\nlocalPort = 22\nremotePort = 6000\n";
+    public const string FrpsTemplate = "bindPort = 7000\n";
+
     readonly string _appDataDir;
     System.Diagnostics.Process? _frpcProc;
     System.Diagnostics.Process? _frpsProc;
+    string? _frpcRunningProfileId;
+    string? _frpsRunningProfileId;
 
     readonly object _logLock = new();
+    readonly object _settingsLock = new();
     readonly List<string> _logBuffer = new(1024);
     const int MaxLogs = 1000;
+    FrpSettings _settings = new();
 
     public FrpManager()
     {
         _appDataDir = FileSystem.AppDataDirectory;
         Directory.CreateDirectory(_appDataDir);
+        LoadSettingsWithMigration();
     }
 
     string GetNativeLibDir()
@@ -41,54 +55,414 @@ public class FrpManager
 
     string GetBinaryPath(FrpType type) => Path.Combine(GetNativeLibDir(), type == FrpType.Frpc ? "libfrpc.so" : "libfrps.so");
 
-    string EnsureConfig(string filename, string template)
+    // ---------- 设置与迁移 ----------
+
+    void LoadSettingsWithMigration()
     {
-        var full = Path.Combine(_appDataDir, filename);
-        if (!File.Exists(full)) File.WriteAllText(full, template);
-        return full;
+        _settings = FrpSettingsStore.Load();
+        _settings.FrpcProfiles ??= new List<FrpProfile>();
+        _settings.FrpsProfiles ??= new List<FrpProfile>();
+
+        try
+        {
+            MigrateLegacyFiles();
+        }
+        catch (Exception ex)
+        {
+            AddLog(FrpType.Frpc, "迁移旧配置失败: " + ex.Message);
+        }
+
+        EnsureSelections();
+        SaveSettings();
     }
 
-    public string GetConfigPath(FrpType type) => Path.Combine(_appDataDir, type == FrpType.Frpc ? "frpc.toml" : "frps.toml");
-
-    void EnsureDefaults(FrpType type)
+    void MigrateLegacyFiles()
     {
-        if (type == FrpType.Frpc) EnsureConfig("frpc.toml",
-            "serverAddr = \"127.0.0.1\"\nserverPort = 7000\n\n[[proxies]]\nname = \"test-tcp\"\ntype = \"tcp\"\nlocalIP = \"127.0.0.1\"\nlocalPort = 22\nremotePort = 6000\n");
-        else EnsureConfig("frps.toml", "bindPort = 7000\n");
+        var legacyFrpc = Path.Combine(_appDataDir, "frpc.toml");
+        var legacyFrps = Path.Combine(_appDataDir, "frps.toml");
+        var legacyBoot = Path.Combine(_appDataDir, LegacyBootOptionsFileName);
+
+        if (_settings.FrpcProfiles.Count == 0)
+        {
+            var content = File.Exists(legacyFrpc) ? File.ReadAllText(legacyFrpc) : FrpcTemplate;
+            var profile = new FrpProfile { Id = NewProfileId(), Name = DefaultProfileName };
+            WriteProfileFile(FrpType.Frpc, profile.Id, content);
+            _settings.FrpcProfiles.Add(profile);
+        }
+
+        if (_settings.FrpsProfiles.Count == 0)
+        {
+            var content = File.Exists(legacyFrps) ? File.ReadAllText(legacyFrps) : FrpsTemplate;
+            var profile = new FrpProfile { Id = NewProfileId(), Name = DefaultProfileName };
+            WriteProfileFile(FrpType.Frps, profile.Id, content);
+            _settings.FrpsProfiles.Add(profile);
+        }
+
+        if (File.Exists(legacyBoot))
+        {
+            try
+            {
+                var dto = JsonSerializer.Deserialize<LegacyBootOptions>(File.ReadAllText(legacyBoot), FrpSettingsStore.JsonOptions);
+                if (dto != null)
+                {
+                    _settings.AutoStartFrpc = dto.Frpc;
+                    _settings.AutoStartFrps = dto.Frps;
+                }
+            }
+            catch (Exception ex)
+            {
+                AddLog(FrpType.Frpc, "迁移开机设置失败: " + ex.Message);
+            }
+        }
+
+        // 迁移完成后清理旧的固定配置文件, 避免出现两套状态源
+        TryDeleteFile(legacyFrpc);
+        TryDeleteFile(legacyFrps);
+        TryDeleteFile(legacyBoot);
     }
 
-    public Task<string> ReadConfigAsync(FrpType type)
+    void EnsureSelections()
     {
-        var path = GetConfigPath(type);
-        if (!File.Exists(path)) EnsureDefaults(type);
-        return Task.FromResult(File.ReadAllText(path));
+        if (_settings.FrpcProfiles.All(p => p.Id != _settings.SelectedFrpcId))
+        {
+            _settings.SelectedFrpcId = _settings.FrpcProfiles
+                .OrderBy(p => p.Name, StringComparer.Ordinal)
+                .FirstOrDefault()?.Id;
+        }
+
+        if (_settings.FrpsProfiles.All(p => p.Id != _settings.SelectedFrpsId))
+        {
+            _settings.SelectedFrpsId = _settings.FrpsProfiles
+                .OrderBy(p => p.Name, StringComparer.Ordinal)
+                .FirstOrDefault()?.Id;
+        }
     }
 
-    public Task SaveConfigAsync(FrpType type, string content)
-    { File.WriteAllText(GetConfigPath(type), content ?? string.Empty); return Task.CompletedTask; }
+    void SaveSettings()
+    {
+        lock (_settingsLock)
+        {
+            try
+            {
+                FrpSettingsStore.Save(_settings);
+            }
+            catch (Exception ex)
+            {
+                AddLog(FrpType.Frpc, "保存设置失败: " + ex.Message);
+            }
+        }
+    }
+
+    // ---------- 配置库 ----------
+
+    public string GetTemplate(FrpType type) => type == FrpType.Frpc ? FrpcTemplate : FrpsTemplate;
+
+    public IReadOnlyList<FrpProfile> GetProfiles(FrpType type)
+    {
+        lock (_settingsLock)
+        {
+            return ProfileList(type)
+                .OrderBy(p => p.Name, StringComparer.Ordinal)
+                .ToList();
+        }
+    }
+
+    public FrpProfile? GetProfile(FrpType type, string id)
+    {
+        lock (_settingsLock)
+        {
+            return ProfileList(type).FirstOrDefault(p => p.Id == id);
+        }
+    }
+
+    public FrpProfile? GetSelectedProfile(FrpType type)
+    {
+        lock (_settingsLock)
+        {
+            var list = ProfileList(type);
+            var selected = list.FirstOrDefault(p => p.Id == SelectedIdOf(type));
+            if (selected != null) return selected;
+
+            selected = list.OrderBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault();
+            if (selected == null) return null;
+
+            SetSelectedId(type, selected.Id);
+            SaveSettings();
+            return selected;
+        }
+    }
+
+    public string GetSelectedProfileId(FrpType type) => GetSelectedProfile(type)?.Id ?? string.Empty;
+
+    public (bool ok, string error) SelectProfile(FrpType type, string id)
+    {
+        lock (_settingsLock)
+        {
+            if (ProfileList(type).All(p => p.Id != id)) return (false, "配置不存在");
+
+            SetSelectedId(type, id);
+            SaveSettings();
+            return (true, string.Empty);
+        }
+    }
+
+    public string GetProfilePath(FrpType type, string id)
+    {
+        var folder = type == FrpType.Frpc ? "frpc" : "frps";
+        return Path.Combine(_appDataDir, "configs", folder, id + ".toml");
+    }
+
+    public string ReadProfile(FrpType type, string id)
+    {
+        var path = GetProfilePath(type, id);
+        if (!File.Exists(path)) return string.Empty;
+
+        return File.ReadAllText(path);
+    }
+
+    public (bool ok, string error) SaveProfile(FrpType type, string id, string content)
+    {
+        try
+        {
+            WriteProfileFile(type, id, content);
+            return (true, string.Empty);
+        }
+        catch (Exception ex)
+        {
+            return (false, "保存配置失败: " + ex.Message);
+        }
+    }
+
+    public (bool ok, string error, FrpProfile? profile) CreateProfile(FrpType type, string name, string content)
+    {
+        lock (_settingsLock)
+        {
+            var clean = (name ?? string.Empty).Trim();
+            var error = ValidateProfileName(type, clean, null);
+            if (error != null) return (false, error, null);
+
+            var profile = new FrpProfile { Id = NewProfileId(), Name = clean };
+            try
+            {
+                WriteProfileFile(type, profile.Id, content ?? string.Empty);
+            }
+            catch (Exception ex)
+            {
+                return (false, "创建配置失败: " + ex.Message, null);
+            }
+
+            ProfileList(type).Add(profile);
+            SetSelectedId(type, profile.Id);
+            SaveSettings();
+            return (true, string.Empty, profile);
+        }
+    }
+
+    public (bool ok, string error, FrpProfile? profile) ImportProfile(FrpType type, string fileName, string content)
+    {
+        var baseName = Path.GetFileNameWithoutExtension(fileName ?? string.Empty).Trim();
+        baseName = new string(baseName.Where(c => !char.IsControl(c)).ToArray());
+        if (string.IsNullOrWhiteSpace(baseName)) baseName = "导入配置";
+        if (baseName.Length > MaxProfileNameLength) baseName = baseName[..MaxProfileNameLength];
+
+        lock (_settingsLock)
+        {
+            var name = baseName;
+            var index = 2;
+            while (ProfileList(type).Any(p => string.Equals(p.Name, name, StringComparison.Ordinal)))
+            {
+                var suffix = "-" + index;
+                var maxBase = MaxProfileNameLength - suffix.Length;
+                var trimmedBase = baseName.Length > maxBase ? baseName[..maxBase] : baseName;
+                name = trimmedBase + suffix;
+                index++;
+            }
+
+            return CreateProfile(type, name, content);
+        }
+    }
+
+    public (bool ok, string error) RenameProfile(FrpType type, string id, string newName)
+    {
+        lock (_settingsLock)
+        {
+            var profile = ProfileList(type).FirstOrDefault(p => p.Id == id);
+            if (profile == null) return (false, "配置不存在");
+
+            var clean = (newName ?? string.Empty).Trim();
+            var error = ValidateProfileName(type, clean, id);
+            if (error != null) return (false, error);
+
+            profile.Name = clean;
+            SaveSettings();
+        }
+
+        OnProfilesChanged?.Invoke(this, EventArgs.Empty);
+        return (true, string.Empty);
+    }
+
+    public (bool ok, string error) DeleteProfile(FrpType type, string id)
+    {
+        lock (_settingsLock)
+        {
+            var profile = ProfileList(type).FirstOrDefault(p => p.Id == id);
+            if (profile == null) return (false, "配置不存在");
+            if (IsProfileRunning(type, id)) return (false, "配置正在运行中, 请先停止");
+
+            try
+            {
+                var path = GetProfilePath(type, id);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                return (false, "删除配置文件失败: " + ex.Message);
+            }
+
+            ProfileList(type).Remove(profile);
+
+            if (ProfileList(type).Count == 0)
+            {
+                var replacement = new FrpProfile { Id = NewProfileId(), Name = DefaultProfileName };
+                try
+                {
+                    WriteProfileFile(type, replacement.Id, GetTemplate(type));
+                    ProfileList(type).Add(replacement);
+                    SetSelectedId(type, replacement.Id);
+                }
+                catch (Exception ex)
+                {
+                    return (false, "重建默认配置失败: " + ex.Message);
+                }
+            }
+            else if (SelectedIdOf(type) == id)
+            {
+                var next = ProfileList(type)
+                    .OrderBy(p => p.Name, StringComparer.Ordinal)
+                    .First();
+                SetSelectedId(type, next.Id);
+            }
+
+            SaveSettings();
+            return (true, string.Empty);
+        }
+    }
+
+    public (bool frpc, bool frps) GetAutoStartOptions()
+    {
+        lock (_settingsLock)
+        {
+            return (_settings.AutoStartFrpc, _settings.AutoStartFrps);
+        }
+    }
+
+    public void SaveAutoStartOptions(bool frpc, bool frps)
+    {
+        lock (_settingsLock)
+        {
+            _settings.AutoStartFrpc = frpc;
+            _settings.AutoStartFrps = frps;
+            SaveSettings();
+        }
+    }
+
+    public bool IsProfileRunning(FrpType type, string id)
+    {
+        if (!IsRunning(type)) return false;
+
+        var runningId = type == FrpType.Frpc ? _frpcRunningProfileId : _frpsRunningProfileId;
+        return runningId == id;
+    }
+
+    public string? GetRunningProfileName(FrpType type)
+    {
+        if (!IsRunning(type)) return null;
+
+        var runningId = type == FrpType.Frpc ? _frpcRunningProfileId : _frpsRunningProfileId;
+        if (string.IsNullOrEmpty(runningId)) return null;
+
+        return GetProfile(type, runningId)?.Name;
+    }
+
+    // ---------- 内部工具 ----------
+
+    List<FrpProfile> ProfileList(FrpType type)
+        => type == FrpType.Frpc ? _settings.FrpcProfiles : _settings.FrpsProfiles;
+
+    string? SelectedIdOf(FrpType type)
+        => type == FrpType.Frpc ? _settings.SelectedFrpcId : _settings.SelectedFrpsId;
+
+    void SetSelectedId(FrpType type, string? id)
+    {
+        if (type == FrpType.Frpc) _settings.SelectedFrpcId = id;
+        else _settings.SelectedFrpsId = id;
+    }
+
+    string? ValidateProfileName(FrpType type, string name, string? excludeId)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "名称不能为空";
+        if (name.Length > MaxProfileNameLength) return $"名称过长(最多 {MaxProfileNameLength} 字符)";
+
+        var duplicated = ProfileList(type).Any(p =>
+            p.Id != excludeId && string.Equals(p.Name, name, StringComparison.Ordinal));
+        if (duplicated) return "名称已存在";
+
+        return null;
+    }
+
+    static string NewProfileId() => Guid.NewGuid().ToString("N");
+
+    void WriteProfileFile(FrpType type, string id, string content)
+    {
+        var path = GetProfilePath(type, id);
+        var folder = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+        File.WriteAllText(path, content ?? string.Empty);
+    }
+
+    static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch
+        {
+        }
+    }
 
     public bool IsRunning(FrpType t) => t == FrpType.Frpc ? _frpcProc is { HasExited: false } : _frpsProc is { HasExited: false };
 
-    public async Task<(bool ok,string message)> StartFrpcAsync()
+    public Task<(bool ok, string message)> StartFrpcAsync()
     {
-        if (IsRunning(FrpType.Frpc)) return (true, "frpc 已在运行");
-        EnsureDefaults(FrpType.Frpc);
-        var cfg = GetConfigPath(FrpType.Frpc);
+        if (IsRunning(FrpType.Frpc)) return Task.FromResult((true, "frpc 已在运行"));
+
+        var profile = GetSelectedProfile(FrpType.Frpc);
+        if (profile == null) return Task.FromResult((false, "没有可用配置"));
+
+        var cfg = GetProfilePath(FrpType.Frpc, profile.Id);
         var bin = GetBinaryPath(FrpType.Frpc);
         _frpcProc = StartProcess(bin, cfg, FrpType.Frpc, out var msg);
-        var ok = _frpcProc != null; OnStateChanged?.Invoke(this, new FrpStateEvent(FrpType.Frpc, ok, msg));
-        return (ok, msg);
+        var ok = _frpcProc != null;
+        if (ok) _frpcRunningProfileId = profile.Id;
+        OnStateChanged?.Invoke(this, new FrpStateEvent(FrpType.Frpc, ok, msg));
+        return Task.FromResult((ok, msg));
     }
 
-    public async Task<(bool ok,string message)> StartFrpsAsync()
+    public Task<(bool ok, string message)> StartFrpsAsync()
     {
-        if (IsRunning(FrpType.Frps)) return (true, "frps 已在运行");
-        EnsureDefaults(FrpType.Frps);
-        var cfg = GetConfigPath(FrpType.Frps);
+        if (IsRunning(FrpType.Frps)) return Task.FromResult((true, "frps 已在运行"));
+
+        var profile = GetSelectedProfile(FrpType.Frps);
+        if (profile == null) return Task.FromResult((false, "没有可用配置"));
+
+        var cfg = GetProfilePath(FrpType.Frps, profile.Id);
         var bin = GetBinaryPath(FrpType.Frps);
         _frpsProc = StartProcess(bin, cfg, FrpType.Frps, out var msg);
-        var ok = _frpsProc != null; OnStateChanged?.Invoke(this, new FrpStateEvent(FrpType.Frps, ok, msg));
-        return (ok, msg);
+        var ok = _frpsProc != null;
+        if (ok) _frpsRunningProfileId = profile.Id;
+        OnStateChanged?.Invoke(this, new FrpStateEvent(FrpType.Frps, ok, msg));
+        return Task.FromResult((ok, msg));
     }
 
     System.Diagnostics.Process? StartProcess(string binaryPath, string configPath, FrpType type, out string message)
@@ -168,8 +542,15 @@ public class FrpManager
 
     public event EventHandler<FrpLogEvent>? OnLog;
     public event EventHandler<FrpStateEvent>? OnStateChanged;
+    public event EventHandler? OnProfilesChanged;
 }
 
 public enum FrpType { Frpc, Frps }
 public class FrpLogEvent{ public FrpType Type {get;} public string Message {get;} public FrpLogEvent(FrpType t,string m){Type=t;Message=m;} }
 public class FrpStateEvent{ public FrpType Type{get;} public bool Running{get;} public string? Info{get;} public FrpStateEvent(FrpType type,bool running,string? info){Type=type;Running=running;Info=info;} }
+
+class LegacyBootOptions
+{
+    public bool Frpc { get; set; }
+    public bool Frps { get; set; }
+}

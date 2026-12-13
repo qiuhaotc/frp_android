@@ -3,7 +3,6 @@ using Android.Content.PM;
 using Android.OS;
 using Android;
 using Android.Content;
-using System.Text.Json;
 using FrpAndroid.Services;
 
 namespace FrpAndroid
@@ -12,7 +11,6 @@ namespace FrpAndroid
     public class MainActivity : MauiAppCompatActivity
     {
         const int RequestNotificationId = 0x9910;
-        readonly string _bootPrefFile = Path.Combine(FileSystem.AppDataDirectory, "frp_boot_opts.json");
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
@@ -39,17 +37,14 @@ namespace FrpAndroid
             try
             {
                 if (FrpForegroundService.IsRunning) return; // already
-                if (!File.Exists(_bootPrefFile)) return;
-                var json = File.ReadAllText(_bootPrefFile);
-                var opts = JsonSerializer.Deserialize<BootOptions>(json);
-                if (opts == null) return;
-                if (!(opts.Frpc || opts.Frps)) return;
+                var settings = FrpSettingsStore.Load();
+                if (!(settings.AutoStartFrpc || settings.AutoStartFrps)) return;
 
                 var ctx = global::Android.App.Application.Context;
                 var intent = new Intent(ctx, typeof(FrpForegroundService));
                 intent.SetAction(FrpForegroundService.ActionStart);
-                intent.PutExtra(FrpForegroundService.ExtraStartFrpc, opts.Frpc);
-                intent.PutExtra(FrpForegroundService.ExtraStartFrps, opts.Frps);
+                intent.PutExtra(FrpForegroundService.ExtraStartFrpc, settings.AutoStartFrpc);
+                intent.PutExtra(FrpForegroundService.ExtraStartFrps, settings.AutoStartFrps);
                 if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
                     ctx.StartForegroundService(intent);
                 else
@@ -57,7 +52,5 @@ namespace FrpAndroid
             }
             catch { }
         }
-
-        class BootOptions { public bool Frpc { get; set; } public bool Frps { get; set; } }
     }
 }

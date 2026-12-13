@@ -24,37 +24,63 @@
 <div class="row g-3">
   <div class="col-12 col-md-6">
     <div class="card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span>frpc 配置</span>
-        <span class="badge bg-@(Manager.IsRunning(FrpType.Frpc)?"success":"secondary")">@(Manager.IsRunning(FrpType.Frpc)?"运行中":"未运行")</span>
+        <select class="form-select form-select-sm" style="max-width:180px" @bind="selectedFrpcId" @bind:after="OnFrpcSelectionChanged">
+          @foreach (var p in frpcProfiles)
+          {
+            <option value="@p.Id">@p.Name</option>
+          }
+        </select>
+        <span class="badge bg-@(BadgeClass(FrpType.Frpc))">@BadgeText(FrpType.Frpc)</span>
       </div>
       <div class="card-body p-2">
         <textarea class="form-control" style="height:220px" @bind="frpcConfig"></textarea>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">
-        <button class="btn btn-sm btn-outline-primary" @onclick="LoadFrpcConfig">加载</button>
-        <button class="btn btn-sm btn-outline-success" @onclick="SaveFrpcConfig">保存</button>
-        <button class="btn btn-sm btn-primary" @onclick="StartFrpcAsync">启动</button>
-        <button class="btn btn-sm btn-danger" @onclick="StopFrpcAction">停止</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="(()=>PickConfig(FrpType.Frpc))">导入</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frpc))">新建</button>
+        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frpc))">保存</button>
+        <select class="form-select form-select-sm" style="max-width:110px" @bind="frpcAction" @bind:after="OnFrpcActionChanged">
+          <option value="">操作…</option>
+          <option value="load">加载</option>
+          <option value="saveas">另存为</option>
+          <option value="rename">重命名</option>
+          <option value="delete">删除</option>
+          <option value="import">导入</option>
+        </select>
+        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frpc))">启动</button>
+        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frpc))">停止</button>
       </div>
     </div>
   </div>
   <div class="col-12 col-md-6">
     <div class="card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span>frps 配置</span>
-        <span class="badge bg-@(Manager.IsRunning(FrpType.Frps)?"success":"secondary")">@(Manager.IsRunning(FrpType.Frps)?"运行中":"未运行")</span>
+        <select class="form-select form-select-sm" style="max-width:180px" @bind="selectedFrpsId" @bind:after="OnFrpsSelectionChanged">
+          @foreach (var p in frpsProfiles)
+          {
+            <option value="@p.Id">@p.Name</option>
+          }
+        </select>
+        <span class="badge bg-@(BadgeClass(FrpType.Frps))">@BadgeText(FrpType.Frps)</span>
       </div>
       <div class="card-body p-2">
         <textarea class="form-control" style="height:220px" @bind="frpsConfig"></textarea>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">
-        <button class="btn btn-sm btn-outline-primary" @onclick="LoadFrpsConfig">加载</button>
-        <button class="btn btn-sm btn-outline-success" @onclick="SaveFrpsConfig">保存</button>
-        <button class="btn btn-sm btn-primary" @onclick="StartFrpsAsync">启动</button>
-        <button class="btn btn-sm btn-danger" @onclick="StopFrpsAction">停止</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="(()=>PickConfig(FrpType.Frps))">导入</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick="(() => NewProfileAsync(FrpType.Frps))">新建</button>
+        <button class="btn btn-sm btn-outline-success" @onclick="(() => SaveCurrentAsync(FrpType.Frps))">保存</button>
+        <select class="form-select form-select-sm" style="max-width:110px" @bind="frpsAction" @bind:after="OnFrpsActionChanged">
+          <option value="">操作…</option>
+          <option value="load">加载</option>
+          <option value="saveas">另存为</option>
+          <option value="rename">重命名</option>
+          <option value="delete">删除</option>
+          <option value="import">导入</option>
+        </select>
+        <button class="btn btn-sm btn-primary" @onclick="(() => StartActionAsync(FrpType.Frps))">启动</button>
+        <button class="btn btn-sm btn-danger" @onclick="(() => StopAction(FrpType.Frps))">停止</button>
       </div>
     </div>
   </div>
@@ -83,20 +109,29 @@
 
 @code {
     List<string> logs = new();
+    List<FrpProfile> frpcProfiles = new();
+    List<FrpProfile> frpsProfiles = new();
+    string selectedFrpcId = string.Empty;
+    string selectedFrpsId = string.Empty;
     string frpcConfig = string.Empty;
     string frpsConfig = string.Empty;
+    string loadedFrpcConfig = string.Empty;
+    string loadedFrpsConfig = string.Empty;
+    string frpcAction = string.Empty;
+    string frpsAction = string.Empty;
     bool autoStartFrpc;
     bool autoStartFrps;
     ElementReference logDiv;
 
-    const string PrefKey = "frp_boot_opts.json";
     const long ImportMaxBytes = 512 * 1024; // 512KB 防止大文件卡住
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         Manager.OnLog += OnLog;
-        frpcConfig = await Manager.ReadConfigAsync(FrpType.Frpc);
-        frpsConfig = await Manager.ReadConfigAsync(FrpType.Frps);
+        RefreshProfiles(FrpType.Frpc);
+        RefreshProfiles(FrpType.Frps);
+        LoadEditor(FrpType.Frpc);
+        LoadEditor(FrpType.Frps);
         LoadBootOptions();
         LoadBufferedLogs();
     }
@@ -107,27 +142,17 @@
         StateHasChanged();
     }
 
-    string PrefPath => Path.Combine(FileSystem.AppDataDirectory, PrefKey);
-
     void LoadBootOptions()
     {
-        try
-        {
-            if (File.Exists(PrefPath))
-            {
-                var json = File.ReadAllText(PrefPath);
-                var dto = System.Text.Json.JsonSerializer.Deserialize<BootOptions>(json) ?? new();
-                autoStartFrpc = dto.Frpc; autoStartFrps = dto.Frps;
-            }
-        }
-        catch { }
+        var options = Manager.GetAutoStartOptions();
+        autoStartFrpc = options.frpc;
+        autoStartFrps = options.frps;
     }
 
     void SaveBootOptions()
     {
-        var json = System.Text.Json.JsonSerializer.Serialize(new BootOptions { Frpc = autoStartFrpc, Frps = autoStartFrps });
-        File.WriteAllText(PrefPath, json);
-        logs.Insert(0, "[BOOT] 保存开机设置"); TrimDisplayed();
+        Manager.SaveAutoStartOptions(autoStartFrpc, autoStartFrps);
+        AddUiLog("BOOT", "保存开机设置");
     }
 
     void StartForegroundService()
@@ -135,7 +160,7 @@
 #if ANDROID
         var ctrl = Services.GetService<IFrpForegroundController>();
         ctrl?.EnsureServiceRunning(autoStartFrpc, autoStartFrps);
-        logs.Insert(0, "[SVC] 已请求前台服务启动"); TrimDisplayed();
+        AddUiLog("SVC", "已请求前台服务启动");
 #endif
     }
 
@@ -155,17 +180,363 @@
     }
 
     void RefreshLogs() => LoadBufferedLogs();
+
     void ClearLogs() => logs.Clear();
 
-    async Task LoadFrpcConfig() => frpcConfig = await Manager.ReadConfigAsync(FrpType.Frpc);
-    async Task LoadFrpsConfig() => frpsConfig = await Manager.ReadConfigAsync(FrpType.Frps);
-    async Task SaveFrpcConfig() { await Manager.SaveConfigAsync(FrpType.Frpc, frpcConfig); logs.Insert(0, "[CFG] 保存 frpc.toml"); TrimDisplayed(); }
-    async Task SaveFrpsConfig() { await Manager.SaveConfigAsync(FrpType.Frps, frpsConfig); logs.Insert(0, "[CFG] 保存 frps.toml"); TrimDisplayed(); }
+    // ---------- 配置库状态 ----------
 
-    async Task StartFrpcAsync(){ var r = await Manager.StartFrpcAsync(); logs.Insert(0,"[ACT] frpc: "+r.message); TrimDisplayed(); }
-    async Task StartFrpsAsync(){ var r = await Manager.StartFrpsAsync(); logs.Insert(0,"[ACT] frps: "+r.message); TrimDisplayed(); }
-    void StopFrpcAction(){ if (Manager.StopFrpc()) { logs.Insert(0,"[ACT] frpc stopped"); TrimDisplayed(); } }
-    void StopFrpsAction(){ if (Manager.StopFrps()) { logs.Insert(0,"[ACT] frps stopped"); TrimDisplayed(); } }
+    void RefreshProfiles(FrpType type)
+    {
+        if (type == FrpType.Frpc)
+        {
+            frpcProfiles = Manager.GetProfiles(type).ToList();
+            selectedFrpcId = Manager.GetSelectedProfileId(type);
+        }
+        else
+        {
+            frpsProfiles = Manager.GetProfiles(type).ToList();
+            selectedFrpsId = Manager.GetSelectedProfileId(type);
+        }
+    }
+
+    void LoadEditor(FrpType type)
+    {
+        var profile = Manager.GetSelectedProfile(type);
+        var content = profile == null ? string.Empty : Manager.ReadProfile(type, profile.Id);
+        SetEditorContent(type, content);
+    }
+
+    string GetEditorContent(FrpType type)
+        => type == FrpType.Frpc ? frpcConfig : frpsConfig;
+
+    void SetEditorContent(FrpType type, string content)
+    {
+        if (type == FrpType.Frpc)
+        {
+            frpcConfig = content;
+            loadedFrpcConfig = content;
+        }
+        else
+        {
+            frpsConfig = content;
+            loadedFrpsConfig = content;
+        }
+    }
+
+    bool IsDirty(FrpType type)
+    {
+        if (type == FrpType.Frpc) return frpcConfig != loadedFrpcConfig;
+
+        return frpsConfig != loadedFrpsConfig;
+    }
+
+    string BadgeText(FrpType type)
+    {
+        if (!Manager.IsRunning(type)) return "未运行";
+
+        var name = Manager.GetRunningProfileName(type);
+        return "运行中 · " + (string.IsNullOrEmpty(name) ? "?" : name);
+    }
+
+    string BadgeClass(FrpType type)
+        => Manager.IsRunning(type) ? "success" : "secondary";
+
+    static string TypeLabel(FrpType type)
+        => type == FrpType.Frpc ? "frpc" : "frps";
+
+    void AddUiLog(string tag, string message)
+    {
+        logs.Insert(0, $"[{tag}] {message}");
+        TrimDisplayed();
+        StateHasChanged();
+    }
+
+    static async Task<bool> ConfirmAsync(string title, string message)
+    {
+        var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (page == null) return false;
+
+        return await page.DisplayAlertAsync(title, message, "确定", "取消");
+    }
+
+    static async Task<string?> PromptNameAsync(string title, string initialValue)
+    {
+        var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (page == null) return null;
+
+        return await page.DisplayPromptAsync(title, "输入配置名称", "确定", "取消", "配置名称", 64, Keyboard.Text, initialValue);
+    }
+
+    Task<bool> ConfirmDiscardAsync()
+        => ConfirmAsync("放弃未保存修改", "当前编辑内容尚未保存, 继续操作将丢失修改, 是否继续?");
+
+    // ---------- 选择与切换 ----------
+
+    async Task OnFrpcSelectionChanged()
+    {
+        var newId = selectedFrpcId;
+        var currentId = Manager.GetSelectedProfileId(FrpType.Frpc);
+        if (newId == currentId) return;
+
+        if (IsDirty(FrpType.Frpc) && !await ConfirmDiscardAsync())
+        {
+            selectedFrpcId = currentId;
+            StateHasChanged();
+            return;
+        }
+
+        await SwitchProfileAsync(FrpType.Frpc, newId);
+    }
+
+    async Task OnFrpsSelectionChanged()
+    {
+        var newId = selectedFrpsId;
+        var currentId = Manager.GetSelectedProfileId(FrpType.Frps);
+        if (newId == currentId) return;
+
+        if (IsDirty(FrpType.Frps) && !await ConfirmDiscardAsync())
+        {
+            selectedFrpsId = currentId;
+            StateHasChanged();
+            return;
+        }
+
+        await SwitchProfileAsync(FrpType.Frps, newId);
+    }
+
+    async Task SwitchProfileAsync(FrpType type, string newId)
+    {
+        var wasRunning = Manager.IsRunning(type);
+        if (wasRunning) StopProcess(type);
+
+        var result = Manager.SelectProfile(type, newId);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            RefreshProfiles(type);
+            return;
+        }
+
+        RefreshProfiles(type);
+        LoadEditor(type);
+        var name = Manager.GetProfile(type, newId)?.Name ?? newId;
+        AddUiLog("SWITCH", TypeLabel(type) + " 切换配置: " + name);
+
+        if (wasRunning)
+        {
+            var start = await StartProcessAsync(type);
+            AddUiLog("SWITCH", "已按新配置重启: " + start.message);
+        }
+    }
+
+    // ---------- 操作菜单 ----------
+
+    async Task OnFrpcActionChanged()
+    {
+        var action = frpcAction;
+        frpcAction = string.Empty;
+        await RunActionAsync(FrpType.Frpc, action);
+    }
+
+    async Task OnFrpsActionChanged()
+    {
+        var action = frpsAction;
+        frpsAction = string.Empty;
+        await RunActionAsync(FrpType.Frps, action);
+    }
+
+    async Task RunActionAsync(FrpType type, string action)
+    {
+        switch (action)
+        {
+            case "load":
+                await LoadFromDiskAsync(type);
+                break;
+            case "saveas":
+                await SaveAsAsync(type);
+                break;
+            case "rename":
+                await RenameAsync(type);
+                break;
+            case "delete":
+                await DeleteAsync(type);
+                break;
+            case "import":
+                await ImportAsync(type);
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    async Task LoadFromDiskAsync(FrpType type)
+    {
+        if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
+
+        LoadEditor(type);
+        AddUiLog("CFG", TypeLabel(type) + " 已重新加载: " + (Manager.GetSelectedProfile(type)?.Name ?? "?"));
+    }
+
+    Task SaveCurrentAsync(FrpType type)
+    {
+        var profile = Manager.GetSelectedProfile(type);
+        if (profile == null)
+        {
+            AddUiLog("ERR", "没有可用配置");
+            return Task.CompletedTask;
+        }
+
+        var content = GetEditorContent(type);
+        var result = Manager.SaveProfile(type, profile.Id, content);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            return Task.CompletedTask;
+        }
+
+        SetEditorContent(type, content);
+        AddUiLog("CFG", TypeLabel(type) + " 已保存: " + profile.Name);
+        if (Manager.IsProfileRunning(type, profile.Id))
+        {
+            AddUiLog("CFG", "该配置正在运行, 重启后生效");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    async Task SaveAsAsync(FrpType type)
+    {
+        var name = await PromptNameAsync("另存为", string.Empty);
+        if (name == null) return;
+
+        var content = GetEditorContent(type);
+        var result = Manager.CreateProfile(type, name, content);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            return;
+        }
+
+        RefreshProfiles(type);
+        SetEditorContent(type, content);
+        AddUiLog("CFG", TypeLabel(type) + " 已另存为: " + result.profile!.Name);
+        if (Manager.IsRunning(type))
+        {
+            AddUiLog("CFG", "运行中进程仍使用原配置");
+        }
+    }
+
+    async Task NewProfileAsync(FrpType type)
+    {
+        if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
+
+        var name = await PromptNameAsync("新建配置", string.Empty);
+        if (name == null) return;
+
+        var template = Manager.GetTemplate(type);
+        var result = Manager.CreateProfile(type, name, template);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            return;
+        }
+
+        RefreshProfiles(type);
+        SetEditorContent(type, template);
+        AddUiLog("CFG", TypeLabel(type) + " 已新建: " + result.profile!.Name);
+        if (Manager.IsRunning(type))
+        {
+            AddUiLog("CFG", "运行中进程仍使用原配置");
+        }
+    }
+
+    async Task RenameAsync(FrpType type)
+    {
+        var profile = Manager.GetSelectedProfile(type);
+        if (profile == null)
+        {
+            AddUiLog("ERR", "没有可用配置");
+            return;
+        }
+
+        var oldName = profile.Name;
+        var name = await PromptNameAsync("重命名配置", oldName);
+        if (name == null) return;
+
+        var result = Manager.RenameProfile(type, profile.Id, name);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            return;
+        }
+
+        RefreshProfiles(type);
+        AddUiLog("CFG", TypeLabel(type) + " 已重命名: " + oldName + " → " + Manager.GetProfile(type, profile.Id)?.Name);
+    }
+
+    async Task DeleteAsync(FrpType type)
+    {
+        var profile = Manager.GetSelectedProfile(type);
+        if (profile == null)
+        {
+            AddUiLog("ERR", "没有可用配置");
+            return;
+        }
+
+        if (IsDirty(type) && !await ConfirmDiscardAsync()) return;
+
+        var confirmed = await ConfirmAsync("删除配置", $"确定删除配置 {profile.Name}？");
+        if (!confirmed) return;
+
+        var deletedName = profile.Name;
+        var result = Manager.DeleteProfile(type, profile.Id);
+        if (!result.ok)
+        {
+            AddUiLog("ERR", result.error);
+            return;
+        }
+
+        RefreshProfiles(type);
+        LoadEditor(type);
+        AddUiLog("CFG", TypeLabel(type) + " 已删除配置: " + deletedName);
+    }
+
+    // ---------- 启动 / 停止 ----------
+
+    async Task StartActionAsync(FrpType type)
+    {
+        if (IsDirty(type))
+        {
+            AddUiLog("ACT", "存在未保存修改, 请先保存再启动");
+            return;
+        }
+
+        var result = await StartProcessAsync(type);
+        AddUiLog("ACT", TypeLabel(type) + ": " + result.message);
+    }
+
+    Task<(bool ok, string message)> StartProcessAsync(FrpType type)
+        => type == FrpType.Frpc ? Manager.StartFrpcAsync() : Manager.StartFrpsAsync();
+
+    void StopProcess(FrpType type)
+    {
+        if (type == FrpType.Frpc) Manager.StopFrpc();
+        else Manager.StopFrps();
+    }
+
+    void StopAction(FrpType type)
+    {
+        if (type == FrpType.Frpc)
+        {
+            if (Manager.StopFrpc()) AddUiLog("ACT", "frpc stopped");
+        }
+        else
+        {
+            if (Manager.StopFrps()) AddUiLog("ACT", "frps stopped");
+        }
+    }
+
+    // ---------- 导入 ----------
 
     bool IsValidToml(string content)
     {
@@ -176,7 +547,7 @@
         return true;
     }
 
-    async Task PickConfig(FrpType type)
+    async Task ImportAsync(FrpType type)
     {
 #if ANDROID
         try
@@ -187,34 +558,53 @@
             var name = result.FileName ?? string.Empty;
             if (!name.EndsWith(".toml", StringComparison.OrdinalIgnoreCase))
             {
-                logs.Insert(0, "[ERR] 仅支持 .toml 文件: " + name); TrimDisplayed(); return;
+                AddUiLog("ERR", "仅支持 .toml 文件: " + name);
+                return;
             }
 
             using var stream = await result.OpenReadAsync();
             try
             {
                 if (stream.CanSeek && stream.Length > ImportMaxBytes)
-                { logs.Insert(0, "[ERR] 文件过大(>512KB)" ); TrimDisplayed(); return; }
+                {
+                    AddUiLog("ERR", "文件过大(>512KB)");
+                    return;
+                }
             }
             catch { }
 
             using var reader = new StreamReader(stream);
             var content = await reader.ReadToEndAsync();
             if (!IsValidToml(content))
-            { logs.Insert(0, "[ERR] toml 内容校验失败, 必须包含`=`" ); TrimDisplayed(); return; }
+            {
+                AddUiLog("ERR", "toml 内容校验失败, 必须包含 '='");
+                return;
+            }
 
-            if (type == FrpType.Frpc) { frpcConfig = content; await SaveFrpcConfig(); }
-            else { frpsConfig = content; await SaveFrpsConfig(); }
-            logs.Insert(0, "[IMP] 导入成功: " + name); TrimDisplayed();
+            var imported = Manager.ImportProfile(type, name, content);
+            if (!imported.ok)
+            {
+                AddUiLog("ERR", imported.error);
+                return;
+            }
+
+            RefreshProfiles(type);
+            SetEditorContent(type, content);
+            AddUiLog("IMP", "导入成功: " + name + " → " + imported.profile!.Name);
+            if (Manager.IsRunning(type))
+            {
+                AddUiLog("IMP", "运行中进程仍使用原配置");
+            }
         }
         catch (Exception ex)
         {
-            logs.Insert(0, "[ERR] 导入失败: " + ex.Message); TrimDisplayed();
+            AddUiLog("ERR", "导入失败: " + ex.Message);
         }
+#else
+        AddUiLog("ERR", "当前平台不支持导入");
+        await Task.CompletedTask;
 #endif
     }
 
     public void Dispose() { Manager.OnLog -= OnLog; }
-
-    class BootOptions { public bool Frpc { get; set; } public bool Frps { get; set; } }
 }

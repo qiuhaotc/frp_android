@@ -27,17 +27,13 @@ namespace FrpAndroid
 
             try
             {
-                var prefPath = Path.Combine(FileSystem.AppDataDirectory, "frp_boot_opts.json");
-                if (!File.Exists(prefPath)) return;
-                var json = File.ReadAllText(prefPath);
-                var dto = System.Text.Json.JsonSerializer.Deserialize<BootOptions>(json);
-                if (dto == null) return;
-                if (!(dto.Frpc || dto.Frps)) return;
+                var settings = FrpSettingsStore.Load();
+                if (!(settings.AutoStartFrpc || settings.AutoStartFrps)) return;
 
                 var svcIntent = new Intent(context, typeof(FrpAndroid.Services.FrpForegroundService));
                 svcIntent.SetAction(FrpAndroid.Services.FrpForegroundService.ActionStart);
-                svcIntent.PutExtra(FrpAndroid.Services.FrpForegroundService.ExtraStartFrpc, dto.Frpc);
-                svcIntent.PutExtra(FrpAndroid.Services.FrpForegroundService.ExtraStartFrps, dto.Frps);
+                svcIntent.PutExtra(FrpAndroid.Services.FrpForegroundService.ExtraStartFrpc, settings.AutoStartFrpc);
+                svcIntent.PutExtra(FrpAndroid.Services.FrpForegroundService.ExtraStartFrps, settings.AutoStartFrps);
                 if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.O)
                     context.StartForegroundService(svcIntent);
                 else
@@ -45,7 +41,5 @@ namespace FrpAndroid
             }
             catch { }
         }
-
-        private class BootOptions { public bool Frpc { get; set; } public bool Frps { get; set; } }
     }
 }
