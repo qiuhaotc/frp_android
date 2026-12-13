@@ -1,6 +1,8 @@
 ﻿@inherits LayoutComponentBase
 @implements IDisposable
 @inject LanguageService Lang
+@inject UpdateService Updates
+@inject NavigationManager Nav
 
 <div class="page">
     <div class="sidebar">
@@ -8,13 +10,23 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
+        <div class="top-row px-4 @(Updates.ShowBanner ? "has-update" : null)">
             <select class="form-select form-select-sm" style="width:auto;margin-right:1.5rem" value="@Lang.SettingValue" @onchange="OnLanguageSelectionChanged">
                 <option value="system">@L.T(K.FollowSystem, Lang.EffectiveName)</option>
                 <option value="zh">简体中文</option>
                 <option value="en">English</option>
             </select>
-            <a href="https://github.com/qiuhaotc/frp_android" target="_blank">@L.T(K.About)</a>
+            <a class="about-link" href="https://github.com/qiuhaotc/frp_android" target="_blank">@L.T(K.About)</a>
+            @if (!IsAboutPage && Updates.ShowBanner && Updates.Latest is { } latest)
+            {
+                <div class="update-pill">
+                    <a class="update-pill-link" href="about" title="@L.T(K.NewVersionAvailable, latest.Tag)">
+                        <span class="update-pill-text">@L.T(K.NewVersionAvailable, latest.Tag)</span>
+                        <span class="update-pill-view">@L.T(K.View)</span>
+                    </a>
+                    <button type="button" class="update-pill-close" title="@L.T(K.Dismiss)" aria-label="@L.T(K.Dismiss)" @onclick="DismissUpdate">×</button>
+                </div>
+            }
         </div>
 
         <article class="content px-4">
@@ -25,14 +37,38 @@
 
 @code {
     protected override void OnInitialized()
-        => LanguageService.Changed += OnLanguageChanged;
+    {
+        LanguageService.Changed += OnLanguageChanged;
+        Updates.Changed += OnUpdateChanged;
+        Nav.LocationChanged += OnLocationChanged;
+        Updates.EnsureAutoCheck();
+    }
+
+    bool IsAboutPage
+        => string.Equals(
+            Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/'),
+            "about",
+            StringComparison.OrdinalIgnoreCase);
 
     void OnLanguageChanged()
+        => InvokeAsync(StateHasChanged);
+
+    void OnUpdateChanged()
+        => InvokeAsync(StateHasChanged);
+
+    void OnLocationChanged(object? sender, LocationChangedEventArgs e)
         => InvokeAsync(StateHasChanged);
 
     void OnLanguageSelectionChanged(ChangeEventArgs e)
         => Lang.SetLanguage(e.Value?.ToString());
 
+    void DismissUpdate()
+        => Updates.DismissBanner();
+
     public void Dispose()
-        => LanguageService.Changed -= OnLanguageChanged;
+    {
+        LanguageService.Changed -= OnLanguageChanged;
+        Updates.Changed -= OnUpdateChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+    }
 }

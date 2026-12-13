@@ -143,8 +143,11 @@ public class FrpManager
         {
             try
             {
-                // 语言设置由 LanguageService 维护, 写入前先合并, 避免覆盖用户选择
-                _settings.Language = FrpSettingsStore.Load().Language;
+                // 语言设置由 LanguageService 维护, 更新提示版本由 UpdateService 维护,
+                // 写入前先合并, 避免相互覆盖
+                var persisted = FrpSettingsStore.Load();
+                _settings.Language = persisted.Language;
+                _settings.NotifiedUpdateTag = persisted.NotifiedUpdateTag;
                 FrpSettingsStore.Save(_settings);
             }
             catch (Exception ex)

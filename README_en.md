@@ -23,6 +23,7 @@ A lightweight .NET MAUI Android app (Android 7.0+, arm64-v8a / armeabi-v7a) to r
 - Foreground service to reduce process killing
 - Auto-start frpc / frps on boot, configurable separately
 - English / Chinese UI, follows the system language by default with a manual override
+- Built-in update check: detects the latest GitHub Release at startup, shows a top-bar notice, and offers manual checks plus release notes on the About page
 - No root, small footprint, clean UI
 
 ## Quick Start
@@ -71,8 +72,8 @@ The [Android Release workflow](.github/workflows/release-android.yml) checks wee
 - An already released version skips downloads and APK builds. Lookup failures fail the workflow rather than being treated as "no update". The resolved version is pinned throughout the build.
 - Manual dispatch with an empty `version` checks for updates. Set `version` to a release tag such as `v2.0.2` to publish application changes even when frp has not changed. Optional `frp_version` pins a stable frp release; an empty value selects the latest stable version.
 - Ordinary `v*` tag pushes still publish application releases. Combined `v*-frp*` tags are excluded to prevent automatic releases from triggering another build. Existing releases are never overwritten, and an existing tag must point to the selected source commit.
-- The APK display version stays in the project; release `versionCode` is the workflow run number plus one. Keep the workflow name and existing signing key to preserve upgrade compatibility. Local builds do not automatically increment this code.
-- Files are uploaded before the release is automatically made public. Failed uploads attempt to remove this run's draft. Releases include `frp-binaries.json` with the source commit, frp version, and archive/library checksums. The pipeline verifies all four libraries in the APK against the downloaded payload.
+- The APK display version is derived from the application version in the release tag (for example, `v2.0.3-frp0.72.1` displays as `2.0.3`); the project's `ApplicationDisplayVersion` is only the local-build default. Release `versionCode` is the workflow run number plus one. Keep the workflow name and existing signing key to preserve upgrade compatibility. Local builds do not automatically increment this code.
+- Files are uploaded before the release is automatically made public. Failed uploads attempt to remove this run's draft. Release notes include GitHub's automatically generated change list (`generate_release_notes`). Releases include `frp-binaries.json` with the source commit, frp version, and archive/library checksums. The pipeline verifies all four libraries in the APK against the downloaded payload.
 
 Configure the existing signing secrets under **Settings > Secrets and variables > Actions**:
 

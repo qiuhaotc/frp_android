@@ -75,3 +75,65 @@ main {
         padding-right: 1.5rem !important;
     }
 }
+
+.top-row .update-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    margin-left: 1.5rem;
+    padding: .2rem .3rem .2rem .65rem;
+    border: 1px solid #b6d4fe;
+    border-radius: 999px;
+    background-color: #e7f1ff;
+    color: #084298;
+    min-width: 0;
+    max-width: 24rem;
+}
+
+.top-row a.update-pill-link {
+    display: flex;
+    align-items: baseline;
+    gap: .35rem;
+    min-width: 0;
+    margin-left: 0;
+    color: inherit;
+    overflow: hidden;
+}
+
+.top-row .update-pill-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.top-row .update-pill-view {
+    flex-shrink: 0;
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+.top-row .update-pill-close {
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0 .35rem;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.top-row .update-pill-close:hover {
+    color: #052c65;
+}
+
+@media (max-width: 640.98px) {
+    .top-row.has-update .about-link {
+        display: none;
+    }
+
+    .top-row .update-pill {
+        margin-left: 0;
+        max-width: 60%;
+    }
+}

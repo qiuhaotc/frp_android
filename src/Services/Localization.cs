@@ -105,6 +105,19 @@ public static class K
     public const string StatusOff = "StatusOff";
     public const string StatusOn = "StatusOn";
     public const string FollowSystem = "FollowSystem";
+    public const string NewVersionAvailable = "NewVersionAvailable";
+    public const string View = "View";
+    public const string Dismiss = "Dismiss";
+    public const string CurrentVersion = "CurrentVersion";
+    public const string LatestVersion = "LatestVersion";
+    public const string CheckForUpdates = "CheckForUpdates";
+    public const string Checking = "Checking";
+    public const string UpToDate = "UpToDate";
+    public const string ReleasedOn = "ReleasedOn";
+    public const string OpenDownloadPage = "OpenDownloadPage";
+    public const string UpdateCheckFailed = "UpdateCheckFailed";
+    public const string NotCheckedYet = "NotCheckedYet";
+    public const string ReleaseNotes = "ReleaseNotes";
 }
 
 // 统一的取词入口; Blazor 与 Android 原生层共用

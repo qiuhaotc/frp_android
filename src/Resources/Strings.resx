@@ -104,4 +104,17 @@
   <data name="StatusOff" xml:space="preserve"><value>off</value></data>
   <data name="StatusOn" xml:space="preserve"><value>on</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>Follow system ({0})</value></data>
+  <data name="NewVersionAvailable" xml:space="preserve"><value>New version {0}</value></data>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="CurrentVersion" xml:space="preserve"><value>Current version</value></data>
+  <data name="LatestVersion" xml:space="preserve"><value>Latest version</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Checking" xml:space="preserve"><value>Checking...</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>You're up to date</value></data>
+  <data name="ReleasedOn" xml:space="preserve"><value>Released on {0}</value></data>
+  <data name="OpenDownloadPage" xml:space="preserve"><value>Download from GitHub</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Update check failed. Try again later.</value></data>
+  <data name="NotCheckedYet" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="ReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
 </root>

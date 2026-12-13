@@ -1,0 +1,24 @@
+.release-notes {
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid #dee2e6;
+    max-height: 16rem;
+    overflow: auto;
+    font-size: .875rem;
+}
+
+    .release-notes ::deep h1,
+    .release-notes ::deep h2,
+    .release-notes ::deep h3 {
+        font-size: 1rem;
+        margin: .5rem 0;
+    }
+
+    .release-notes ::deep ul {
+        margin-bottom: .5rem;
+        padding-left: 1.25rem;
+    }
+
+    .release-notes ::deep a {
+        word-break: break-all;
+    }

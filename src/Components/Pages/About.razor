@@ -1,18 +1,82 @@
 @page "/about"
 @implements IDisposable
+@using Markdig
+@using Microsoft.AspNetCore.Components
+@inject UpdateService Updates
 
 <h3>@L.T(K.About)</h3>
 <p>
     @L.T(K.ProjectHome) <a href="https://github.com/qiuhaotc/frp_android" target="_blank">https://github.com/qiuhaotc/frp_android</a>
 </p>
 
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <span>@L.T(K.CurrentVersion): <strong>@Updates.InstalledVersion</strong></span>
+            <button class="btn btn-sm btn-outline-primary" disabled="@Updates.IsChecking" @onclick="CheckForUpdatesAsync">
+                @(Updates.IsChecking ? L.T(K.Checking) : L.T(K.CheckForUpdates))
+            </button>
+        </div>
+        <div class="mt-2">
+            @if (Updates.CheckFailed)
+            {
+                <span class="text-danger">@L.T(K.UpdateCheckFailed)</span>
+            }
+            else if (Updates.Latest is { } latest)
+            {
+                <div>@L.T(K.LatestVersion): <strong>@latest.Tag</strong></div>
+                @if (latest.PublishedAt is { } published)
+                {
+                    <div class="text-muted">@L.T(K.ReleasedOn, published.ToLocalTime().ToString("d", L.Culture))</div>
+                }
+                @if (Updates.HasUpdate)
+                {
+                    <a class="btn btn-sm btn-primary mt-2" href="@latest.ReleaseUrl" target="_blank">@L.T(K.OpenDownloadPage)</a>
+                }
+                else
+                {
+                    <div class="text-success">@L.T(K.UpToDate)</div>
+                }
+                @if (latest.Body is { } notes)
+                {
+                    <details class="mt-3">
+                        <summary>@L.T(K.ReleaseNotes)</summary>
+                        <div class="release-notes">@((MarkupString)Markdown.ToHtml(notes, MarkdownPipeline))</div>
+                    </details>
+                }
+            }
+            else
+            {
+                <span class="text-muted">@L.T(K.NotCheckedYet)</span>
+            }
+        </div>
+    </div>
+</div>
+
 @code {
+    static readonly MarkdownPipeline MarkdownPipeline = new MarkdownPipelineBuilder()
+        .DisableHtml()
+        .UseSoftlineBreakAsHardlineBreak()
+        .Build();
+
     protected override void OnInitialized()
-        => LanguageService.Changed += OnLanguageChanged;
+    {
+        LanguageService.Changed += OnLanguageChanged;
+        Updates.Changed += OnUpdateChanged;
+    }
 
     void OnLanguageChanged()
         => InvokeAsync(StateHasChanged);
 
+    void OnUpdateChanged()
+        => InvokeAsync(StateHasChanged);
+
+    Task CheckForUpdatesAsync()
+        => Updates.CheckManuallyAsync();
+
     public void Dispose()
-        => LanguageService.Changed -= OnLanguageChanged;
+    {
+        LanguageService.Changed -= OnLanguageChanged;
+        Updates.Changed -= OnUpdateChanged;
+    }
 }

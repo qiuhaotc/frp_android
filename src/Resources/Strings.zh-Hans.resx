@@ -104,4 +104,17 @@
   <data name="StatusOff" xml:space="preserve"><value>未运行</value></data>
   <data name="StatusOn" xml:space="preserve"><value>运行中</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>跟随系统（{0}）</value></data>
+  <data name="NewVersionAvailable" xml:space="preserve"><value>新版本 {0}</value></data>
+  <data name="View" xml:space="preserve"><value>查看</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>关闭</value></data>
+  <data name="CurrentVersion" xml:space="preserve"><value>当前版本</value></data>
+  <data name="LatestVersion" xml:space="preserve"><value>最新版本</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="Checking" xml:space="preserve"><value>检查中…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>已是最新版本</value></data>
+  <data name="ReleasedOn" xml:space="preserve"><value>发布于 {0}</value></data>
+  <data name="OpenDownloadPage" xml:space="preserve"><value>前往 GitHub 下载</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>检查更新失败，请稍后重试</value></data>
+  <data name="NotCheckedYet" xml:space="preserve"><value>尚未检查更新</value></data>
+  <data name="ReleaseNotes" xml:space="preserve"><value>更新日志</value></data>
 </root>

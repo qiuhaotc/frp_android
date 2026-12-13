@@ -18,6 +18,9 @@ public class FrpSettings
     // "system" | "zh" | "en"; 缺省按跟随系统处理
     public string? Language { get; set; }
 
+    // 最近一次已提示过的更新版本 (Release 标签), 用于"只提示一次"
+    public string? NotifiedUpdateTag { get; set; }
+
     public List<FrpProfile> FrpcProfiles { get; set; } = new();
     public List<FrpProfile> FrpsProfiles { get; set; } = new();
 }
